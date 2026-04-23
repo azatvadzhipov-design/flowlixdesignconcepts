@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FLOWLIX :: Merchant Terminal v4.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Pixelify+Sans:wght@400..700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Y2K core palette */
+    --lime: #CCFF00;
+    --lime-dark: #A8D400;
+    --lime-glow: rgba(204, 255, 0, 0.6);
+    --lime-soft: #E9FF7A;
+    --black: #0A0E0A;
+    --black-deep: #000000;
+    --panel: #141814;
+    --panel-2: #1C221C;
+    --hairline: #2A342A;
+    --hairline-lime: rgba(204, 255, 0, 0.2);
+
+    /* Supporting neon */
+    --magenta: #FF00A8;
+    --cyan: #00F0FF;
+    --yellow: #FFE600;
+    --orange: #FF6B00;
+
+    /* Text */
+    --txt-lime: #CCFF00;
+    --txt-white: #F0F5EE;
+    --txt-gray: #8A968A;
+    --txt-dim: #5A685A;
+
+    /* Semantic */
+    --ok: #00F078;
+    --err: #FF3355;
+    --warn: #FFB800;
+
+    /* Type */
+    --display: 'Pixelify Sans', monospace;
+    --mono: 'VT323', 'JetBrains Mono', monospace;
+    --body: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--body);
+    font-size: 13px;
+    color: var(--txt-white);
+    background: var(--black);
+    /* CRT / scanline ambient */
+    background-image:
+      radial-gradient(ellipse at top, rgba(204, 255, 0, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(255, 0, 168, 0.04) 0%, transparent 50%),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.15) 2px,
+        rgba(0, 0, 0, 0.15) 3px
+      );
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+
+  /* Noise grain overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.8 0 0 0 0 0.6 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.6;
+    mix-blend-mode: overlay;
+  }
+
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  input, select { font-family: inherit; }
+
+  /* ======= TOP STATUS BAR ======= */
+  .status-bar {
+    height: 28px;
+    background: linear-gradient(180deg, #1a1f1a 0%, #0d100d 100%);
+    border-bottom: 1px solid var(--hairline-lime);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--lime);
+    letter-spacing: 0.05em;
+    gap: 16px;
+    position: relative;
+    z-index: 50;
+  }
+  .status-bar::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--lime) 50%, transparent);
+    opacity: 0.5;
+  }
+  .status-bar .blink {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--lime);
+    box-shadow: 0 0 6px var(--lime-glow);
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.2; }
+  }
+  .status-bar .sep { color: var(--txt-dim); }
+  .status-bar .right { margin-left: auto; display: flex; gap: 14px; }
+  .status-bar .online { color: var(--lime); }
+
+  /* ======= APP LAYOUT ======= */
+  .app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    height: calc(100vh - 28px);
+  }
+
+  /* ======= SIDEBAR ======= */
+  .sidebar {
+    background: var(--black);
+    border-right: 1px solid var(--hairline);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .sidebar::after {
+    content: "";
+    position: absolute;
+    right: -1px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--lime-glow) 20%, var(--lime-glow) 80%, transparent);
+    opacity: 0.3;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 20px;
+    position: relative;
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--lime);
+    color: var(--black);
+    display: grid;
+    place-items: center;
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 2px var(--black),
+      0 0 0 3px var(--lime),
+      0 0 20px var(--lime-glow),
+      inset 2px 2px 0 rgba(255,255,255,0.3),
+      inset -2px -2px 0 rgba(0,0,0,0.2);
+    transform: rotate(-4deg);
+    position: relative;
+  }
+  .logo-mark::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 40%; height: 25%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.5), transparent);
+    border-radius: 2px;
+  }
+  .logo-text {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 8px var(--lime-glow);
+  }
+  .logo-sub {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-dim);
+    letter-spacing: 0.08em;
+  }
+
+  /* Workspace chip */
+  .ws-chip {
+    background: linear-gradient(180deg, #2a3a1a, #1a240e);
+    border: 1px solid var(--hairline-lime);
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .ws-chip:hover {
+    border-color: var(--lime);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1), 0 0 12px var(--lime-glow);
+  }
+  .ws-avatar {
+    width: 26px; height: 26px;
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    display: grid; place-items: center;
+    color: var(--black);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.3);
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,0.3);
+  }
+  .ws-meta { flex: 1; min-width: 0; }
+  .ws-name {
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--txt-white);
+  }
+  .ws-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--lime);
+    margin-top: -1px;
+  }
+
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-dim);
+    letter-spacing: 0.1em;
+    padding: 0 8px;
+    margin: 14px 0 6px;
+  }
+  .nav-label::before {
+    content: "▸ ";
+    color: var(--lime);
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    font-family: var(--body);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--txt-gray);
+    border-radius: 4px;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .nav-item:hover {
+    background: rgba(204, 255, 0, 0.05);
+    color: var(--txt-white);
+  }
+  .nav-item.active {
+    background: linear-gradient(180deg, #3a4e0f 0%, #1f2a08 100%);
+    color: var(--lime);
+    border: 1px solid var(--lime);
+    box-shadow:
+      0 0 0 1px var(--black),
+      0 0 16px var(--lime-glow),
+      inset 1px 1px 0 rgba(204, 255, 0, 0.3);
+    text-shadow: 0 0 6px var(--lime-glow);
+  }
+  .nav-item .ico {
+    font-family: var(--mono);
+    font-size: 14px;
+    width: 16px;
+    display: inline-block;
+    text-align: center;
+  }
+  .nav-item.active .ico { color: var(--lime); }
+  .nav-item .count {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--panel-2);
+    color: var(--txt-gray);
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--hairline);
+  }
+  .nav-item.active .count {
+    background: var(--lime);
+    color: var(--black);
+    border-color: var(--lime-dark);
+    font-weight: 700;
+  }
+
+  .nav-item.new::after {
+    content: "NEW!";
+    position: absolute;
+    right: 6px; top: -4px;
+    font-family: var(--display);
+    font-size: 9px;
+    font-weight: 700;
+    background: var(--magenta);
+    color: white;
+    padding: 1px 4px;
+    border-radius: 2px;
+    transform: rotate(8deg);
+    box-shadow: 0 0 6px rgba(255, 0, 168, 0.6);
+  }
+
+  /* Sidebar footer */
+  .sidebar-foot {
+    margin-top: auto;
+    padding: 0 2px;
+  }
+
+  .mode-toggle {
+    background: linear-gradient(180deg, #252b20, #151a12);
+    border: 1px solid var(--hairline-lime);
+    border-radius: 6px;
+    padding: 3px;
+    display: flex;
+    margin-bottom: 10px;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .mode-toggle button {
+    flex: 1;
+    padding: 5px 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--txt-dim);
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+  }
+  .mode-toggle button.on {
+    background: var(--lime);
+    color: var(--black);
+    font-weight: 700;
+    box-shadow: 0 0 12px var(--lime-glow), inset 1px 1px 0 rgba(255,255,255,0.4);
+  }
+
+  .user-box {
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .user-avatar {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, var(--lime), var(--lime-dark));
+    color: var(--black);
+    display: grid; place-items: center;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 50%;
+    border: 2px solid var(--lime);
+    box-shadow: 0 0 10px var(--lime-glow), inset 2px 2px 0 rgba(255,255,255,0.3);
+  }
+  .user-name { font-size: 11.5px; font-weight: 600; color: var(--txt-white); }
+  .user-mail { font-family: var(--mono); font-size: 11px; color: var(--txt-dim); }
+  .user-status {
+    margin-left: auto;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 6px var(--ok);
+  }
+
+  /* ======= MAIN AREA ======= */
+  .main {
+    overflow-y: auto;
+    position: relative;
+  }
+
+  /* Tiled backdrop grid */
+  .main::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--hairline-lime) 1px, transparent 1px),
+      linear-gradient(90deg, var(--hairline-lime) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.2;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+
+  /* ======= WINDOW CHROME ======= */
+  .win {
+    background: var(--panel);
+    border: 1px solid var(--hairline-lime);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.5),
+      0 4px 0 rgba(0,0,0,0.4),
+      0 0 40px rgba(204, 255, 0, 0.05);
+  }
+
+  .win-title {
+    background: linear-gradient(180deg, #2a3a1a 0%, #1a240e 100%);
+    color: var(--lime);
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--hairline-lime);
+    position: relative;
+  }
+  .win-title::before {
+    content: "■";
+    color: var(--lime);
+    animation: blink 1.5s step-end infinite;
+  }
+  .win-title .ctl {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+  .win-title .ctl span {
+    width: 14px; height: 14px;
+    display: grid; place-items: center;
+    border: 1px solid var(--hairline-lime);
+    border-radius: 2px;
+    font-size: 9px;
+    color: var(--lime);
+    background: var(--black);
+  }
+
+  /* ======= TOP BAR ======= */
+  .topbar {
+    padding: 20px 28px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-bottom: 1px solid var(--hairline);
+    background: linear-gradient(180deg, rgba(10,14,10,0.95), rgba(10,14,10,0.7));
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(8px);
+  }
+  .page-title {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .page-title h1 {
+    font-family: var(--display);
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-shadow: 0 0 20px var(--lime-glow), 2px 2px 0 var(--black);
+  }
+  .page-title .subtitle {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--txt-gray);
+    letter-spacing: 0.08em;
+  }
+  .page-title .subtitle .v {
+    color: var(--magenta);
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* ======= GLOSSY PILL BUTTON ======= */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    font-family: var(--body);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--black);
+    background: linear-gradient(180deg, #e0ff4a 0%, var(--lime) 45%, var(--lime-dark) 100%);
+    border: 1px solid var(--lime-dark);
+    border-radius: 999px;
+    position: relative;
+    transition: all 0.15s;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.4),
+      0 2px 0 var(--black),
+      0 0 12px rgba(204, 255, 0, 0.3),
+      inset 0 1px 0 rgba(255,255,255,0.6),
+      inset 0 -1px 0 rgba(0,0,0,0.2);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+  }
+  .pill::before {
+    /* glossy top highlight */
+    content: "";
+    position: absolute;
+    top: 2px; left: 10px; right: 10px;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.55), transparent);
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .pill:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.4),
+      0 3px 0 var(--black),
+      0 0 20px rgba(204, 255, 0, 0.5),
+      inset 0 1px 0 rgba(255,255,255,0.6),
+      inset 0 -1px 0 rgba(0,0,0,0.2);
+  }
+  .pill:active {
+    transform: translateY(1px);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.4),
+      0 1px 0 var(--black),
+      inset 0 1px 0 rgba(255,255,255,0.4),
+      inset 0 -1px 0 rgba(0,0,0,0.2);
+  }
+
+  .pill.ghost {
+    color: var(--lime);
+    background: linear-gradient(180deg, #252b20 0%, #151a12 100%);
+    border: 1px solid var(--lime);
+    box-shadow:
+      0 0 0 1px var(--black),
+      0 2px 0 var(--black),
+      inset 0 1px 0 rgba(204, 255, 0, 0.15);
+  }
+  .pill.ghost::before {
+    background: linear-gradient(180deg, rgba(204,255,0,0.15), transparent);
+  }
+  .pill.ghost:hover {
+    background: linear-gradient(180deg, #3a4e0f 0%, #1f2a08 100%);
+    box-shadow:
+      0 0 0 1px var(--black),
+      0 3px 0 var(--black),
+      0 0 16px var(--lime-glow),
+      inset 0 1px 0 rgba(204, 255, 0, 0.3);
+  }
+
+  .pill.magenta {
+    color: white;
+    background: linear-gradient(180deg, #ff4cc3 0%, var(--magenta) 45%, #cc0085 100%);
+    border-color: #cc0085;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.3);
+  }
+
+  .pill.danger {
+    color: white;
+    background: linear-gradient(180deg, #ff7a8c 0%, var(--err) 45%, #c41f3a 100%);
+    border-color: #c41f3a;
+  }
+
+  /* Range picker */
+  .range-pick {
+    display: inline-flex;
+    background: var(--panel-2);
+    border: 1px solid var(--hairline-lime);
+    border-radius: 999px;
+    padding: 3px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .range-pick button {
+    padding: 5px 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-gray);
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+  }
+  .range-pick button.on {
+    background: linear-gradient(180deg, #e0ff4a 0%, var(--lime) 50%, var(--lime-dark) 100%);
+    color: var(--black);
+    font-weight: 700;
+    box-shadow:
+      0 0 10px var(--lime-glow),
+      inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  .content {
+    padding: 24px 28px 60px;
+    max-width: 1440px;
+    position: relative;
+  }
+
+  /* ======= HERO / MARQUEE ======= */
+  .marquee {
+    background: var(--black);
+    border: 1px solid var(--lime);
+    border-radius: 6px;
+    padding: 8px 0;
+    margin-bottom: 20px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 24px rgba(204, 255, 0, 0.15);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 40px;
+    white-space: nowrap;
+    animation: scroll 30s linear infinite;
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--lime);
+    letter-spacing: 0.1em;
+  }
+  .marquee-track span { display: inline-block; }
+  .marquee-track .accent { color: var(--magenta); }
+  @keyframes scroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ======= STATS GRID ======= */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--hairline-lime);
+    border-radius: 8px;
+    padding: 16px 18px 14px;
+    position: relative;
+    transition: all 0.2s;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.4),
+      0 3px 0 rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(204, 255, 0, 0.08);
+    overflow: hidden;
+  }
+  .stat::before {
+    /* tiny corner tag */
+    content: "";
+    position: absolute;
+    top: 0; right: 0;
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, transparent 50%, var(--hairline-lime) 50%);
+  }
+  .stat:hover {
+    border-color: var(--lime);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.4),
+      0 3px 0 rgba(0,0,0,0.3),
+      0 0 24px var(--lime-glow),
+      inset 0 1px 0 rgba(204, 255, 0, 0.15);
+  }
+
+  .stat.hero {
+    background:
+      radial-gradient(circle at top right, rgba(204, 255, 0, 0.15), transparent 60%),
+      linear-gradient(180deg, #1a240e 0%, #0f1507 100%);
+    border-color: var(--lime);
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,0.4),
+      0 4px 0 rgba(0,0,0,0.5),
+      0 0 40px rgba(204, 255, 0, 0.2),
+      inset 0 1px 0 rgba(204, 255, 0, 0.2);
+  }
+  .stat.hero::before {
+    background: linear-gradient(135deg, transparent 50%, var(--lime) 50%);
+  }
+
+  .stat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-gray);
+    letter-spacing: 0.1em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-label::before {
+    content: "▸";
+    color: var(--lime);
+  }
+  .stat.hero .stat-label { color: var(--lime); }
+
+  .stat-delta {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+  }
+  .stat-delta.up {
+    color: var(--ok);
+    background: rgba(0, 240, 120, 0.12);
+    border: 1px solid rgba(0, 240, 120, 0.4);
+  }
+  .stat-delta.down {
+    color: var(--err);
+    background: rgba(255, 51, 85, 0.12);
+    border: 1px solid rgba(255, 51, 85, 0.4);
+  }
+
+  .stat-value {
+    font-family: var(--display);
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--txt-white);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    position: relative;
+  }
+  .stat.hero .stat-value {
+    color: var(--lime);
+    font-size: 52px;
+    text-shadow: 0 0 20px var(--lime-glow), 3px 3px 0 var(--black-deep);
+  }
+  .stat-value .cur {
+    font-size: 26px;
+    color: var(--txt-dim);
+    vertical-align: 3px;
+    margin-right: 2px;
+    font-weight: 400;
+  }
+  .stat.hero .stat-value .cur {
+    color: var(--lime-dark);
+  }
+
+  .stat-foot {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--txt-dim);
+    letter-spacing: 0.05em;
+  }
+
+  /* Stats value color overrides */
+  .stat-value.ok { color: var(--ok); text-shadow: 0 0 16px rgba(0, 240, 120, 0.4), 2px 2px 0 var(--black); }
+  .stat-value.err { color: var(--err); text-shadow: 0 0 16px rgba(255, 51, 85, 0.4), 2px 2px 0 var(--black); }
+
+  /* ======= CHARTS ROW ======= */
+  .row-split {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .chart-body {
+    padding: 20px;
+  }
+
+  .chart-svg { width: 100%; height: 220px; display: block; }
+
+  .legend-strip {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+    padding: 0 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--txt-gray);
+  }
+  .legend-strip .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Donut */
+  .donut-wrap {
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .donut-center .n {
+    font-family: var(--display);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--lime);
+    line-height: 1;
+    text-shadow: 0 0 12px var(--lime-glow);
+  }
+  .donut-center .l {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--txt-gray);
+    letter-spacing: 0.1em;
+    margin-top: 3px;
+  }
+  .legend-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 9px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .legend-row:hover { background: rgba(204, 255, 0, 0.05); }
+  .legend-chip {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .legend-name {
+    color: var(--txt-gray);
+    flex: 1;
+    letter-spacing: 0.03em;
+  }
+  .legend-val {
+    color: var(--txt-white);
+    font-weight: 600;
+    font-family: var(--display);
+    font-size: 15px;
+  }
+  .legend-pct {
+    color: var(--txt-dim);
+    font-size: 12px;
+    margin-left: 6px;
+  }
+
+  /* ======= TABLE ======= */
+  .panel-head-row {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #1a1f1a 0%, transparent 100%);
+  }
+  .panel-title {
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title .live {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--ok);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--ok);
+    animation: blink 1.5s step-end infinite;
+  }
+  .panel-sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--txt-dim);
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--txt-dim);
+    letter-spacing: 0.12em;
+    font-weight: 400;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--hairline-lime);
+    background: var(--black);
+  }
+  thead th.num { text-align: right; }
+  tbody td {
+    padding: 12px 14px;
+    font-family: var(--body);
+    font-size: 12.5px;
+    color: var(--txt-white);
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: middle;
+  }
+  tbody tr {
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  tbody tr:hover {
+    background: rgba(204, 255, 0, 0.04);
+  }
+  tbody tr:hover td.id .id-text {
+    color: var(--lime);
+    text-shadow: 0 0 8px var(--lime-glow);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num { text-align: right; }
+
+  .id-text {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--txt-gray);
+    letter-spacing: 0.02em;
+    transition: all 0.15s;
+  }
+  .amt {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--txt-white);
+    letter-spacing: -0.01em;
+  }
+  .amt .cur {
+    font-size: 12px;
+    color: var(--txt-dim);
+    margin-right: 1px;
+    font-weight: 400;
+  }
+
+  .card-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-gray);
+  }
+  .card-chip .brand {
+    display: inline-flex;
+    padding: 3px 7px;
+    background: linear-gradient(180deg, #1f2466, #0a0e3d);
+    color: white;
+    font-family: var(--body);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    border-radius: 3px;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.15), 0 1px 0 rgba(0,0,0,0.4);
+    border: 1px solid rgba(0,0,0,0.3);
+  }
+  .card-chip .brand.mc {
+    background: linear-gradient(180deg, #ff2244, #8a0019);
+  }
+
+  .email {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-gray);
+  }
+  .time {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-dim);
+  }
+
+  /* Status badges */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px 3px 8px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid transparent;
+  }
+  .status::before {
+    content: "";
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .status.ok {
+    background: rgba(0, 240, 120, 0.12);
+    color: var(--ok);
+    border-color: rgba(0, 240, 120, 0.5);
+    box-shadow: inset 0 1px 0 rgba(0, 240, 120, 0.2);
+  }
+  .status.ok::before {
+    background: var(--ok);
+    box-shadow: 0 0 6px var(--ok);
+  }
+  .status.err {
+    background: rgba(255, 51, 85, 0.12);
+    color: var(--err);
+    border-color: rgba(255, 51, 85, 0.5);
+    box-shadow: inset 0 1px 0 rgba(255, 51, 85, 0.2);
+  }
+  .status.err::before {
+    background: var(--err);
+    box-shadow: 0 0 6px var(--err);
+  }
+  .status.warn {
+    background: rgba(255, 184, 0, 0.12);
+    color: var(--warn);
+    border-color: rgba(255, 184, 0, 0.5);
+    box-shadow: inset 0 1px 0 rgba(255, 184, 0, 0.2);
+  }
+  .status.warn::before {
+    background: var(--warn);
+    box-shadow: 0 0 6px var(--warn);
+  }
+
+  /* Search toolbar */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: center;
+  }
+  .search {
+    position: relative;
+    flex: 1;
+  }
+  .search input {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--hairline-lime);
+    border-radius: 6px;
+    padding: 10px 14px 10px 38px;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--txt-white);
+    outline: none;
+    transition: all 0.15s;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .search input::placeholder { color: var(--txt-dim); }
+  .search input:focus {
+    border-color: var(--lime);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), 0 0 0 3px rgba(204, 255, 0, 0.15), 0 0 16px var(--lime-glow);
+  }
+  .search::before {
+    content: "◈";
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--lime);
+  }
+  .search kbd {
+    position: absolute;
+    right: 10px; top: 50%;
+    transform: translateY(-50%);
+    background: var(--black);
+    color: var(--txt-gray);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid var(--hairline-lime);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.5);
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    background: var(--panel);
+    border: 1px solid var(--hairline-lime);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  .filter-pills .fp {
+    padding: 6px 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-gray);
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .filter-pills .fp .pip {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+  }
+  .filter-pills .fp.on {
+    background: linear-gradient(180deg, #e0ff4a, var(--lime) 50%, var(--lime-dark));
+    color: var(--black);
+    font-weight: 700;
+    box-shadow: 0 0 12px var(--lime-glow), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .filter-pills .fp.on .pip { background: var(--black); }
+  .filter-pills .fp:not(.on):hover { color: var(--txt-white); }
+  .filter-pills .fp .n {
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  /* Pagination */
+  .page-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-gray);
+    background: linear-gradient(180deg, transparent 0%, rgba(204, 255, 0, 0.03) 100%);
+  }
+  .page-foot .strong { color: var(--lime); font-weight: 700; }
+  .pager { display: flex; gap: 4px; }
+  .pager button {
+    min-width: 30px; height: 28px;
+    padding: 0 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-gray);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    background: var(--panel);
+    transition: all 0.15s;
+  }
+  .pager button:hover {
+    border-color: var(--lime);
+    color: var(--lime);
+    box-shadow: 0 0 8px var(--lime-glow);
+  }
+  .pager button.on {
+    background: linear-gradient(180deg, #e0ff4a, var(--lime) 50%, var(--lime-dark));
+    color: var(--black);
+    border-color: var(--lime);
+    font-weight: 700;
+    box-shadow: 0 0 12px var(--lime-glow), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  /* ======= DETAIL HERO ======= */
+  .detail-hero {
+    background:
+      radial-gradient(circle at 85% 30%, rgba(204, 255, 0, 0.2), transparent 50%),
+      radial-gradient(circle at 15% 70%, rgba(255, 0, 168, 0.08), transparent 50%),
+      linear-gradient(180deg, #1a240e 0%, #0a0e0a 100%);
+    border: 1px solid var(--lime);
+    border-radius: 10px;
+    padding: 26px 28px;
+    margin-bottom: 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 0 40px rgba(204, 255, 0, 0.2);
+  }
+  .detail-hero::before {
+    /* ascii accent */
+    content: "";
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, transparent 50%, var(--lime) 50%);
+  }
+
+  .amount-huge {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--lime);
+    letter-spacing: -0.03em;
+    text-shadow: 0 0 30px var(--lime-glow), 4px 4px 0 var(--black-deep);
+  }
+  .amount-huge .cur {
+    font-size: 40px;
+    color: var(--lime-dark);
+    vertical-align: 8px;
+    margin-right: 4px;
+  }
+
+  .detail-id-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .id-badge {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--txt-white);
+    background: var(--black);
+    padding: 5px 10px;
+    border: 1px solid var(--hairline-lime);
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Detail grid */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kv-panel {
+    padding: 20px 22px;
+  }
+  .kv-panel .kv-head {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--lime);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.02em;
+  }
+  .kv-panel .kv-head::before {
+    content: ">>";
+    color: var(--magenta);
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+
+  .kv-row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--hairline);
+    gap: 16px;
+    align-items: center;
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-k {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--txt-dim);
+    letter-spacing: 0.05em;
+  }
+  .kv-v {
+    font-family: var(--body);
+    font-size: 13px;
+    color: var(--txt-white);
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .kv-v.mono { font-family: var(--mono); font-size: 13px; color: var(--lime); }
+  .kv-v.empty { color: var(--txt-dim); }
+  .kv-v a { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+
+  .mode-pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    background: rgba(255, 184, 0, 0.12);
+    color: var(--warn);
+    border: 1px solid rgba(255, 184, 0, 0.5);
+    border-radius: 3px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+  }
+
+  /* Timeline */
+  .tl {
+    position: relative;
+    padding-left: 4px;
+  }
+  .tl-item {
+    position: relative;
+    padding-left: 28px;
+    padding-bottom: 18px;
+  }
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: 6px; top: 16px;
+    width: 2px;
+    bottom: -4px;
+    background: repeating-linear-gradient(180deg, var(--hairline-lime) 0 4px, transparent 4px 8px);
+  }
+  .tl-item:last-child::before { display: none; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-dot {
+    position: absolute;
+    left: 0; top: 4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 2px solid var(--hairline);
+  }
+  .tl-dot.done {
+    background: var(--lime);
+    border-color: var(--lime);
+    box-shadow: 0 0 10px var(--lime-glow), 0 0 0 3px rgba(204, 255, 0, 0.15);
+  }
+  .tl-dot.done::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 40%; height: 40%;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+  }
+  .tl-dot.pending {
+    background: var(--panel);
+    border-color: var(--warn);
+  }
+  .tl-label {
+    font-family: var(--body);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--txt-white);
+  }
+  .tl-time {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--txt-dim);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+  .tl-item.muted .tl-label { color: var(--txt-dim); font-weight: 400; }
+
+  /* Refund band */
+  .refund {
+    background:
+      linear-gradient(180deg, #1a240e, #0f1507);
+    border: 1px solid var(--lime);
+    border-radius: 8px;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+    box-shadow: 0 0 24px rgba(204, 255, 0, 0.1);
+  }
+  .refund-title {
+    font-family: var(--display);
+    font-size: 18px;
+    color: var(--lime);
+    font-weight: 700;
+  }
+  .refund-sub {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--txt-gray);
+    margin-top: 3px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Back button */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--txt-gray);
+    margin-bottom: 16px;
+    padding: 6px 12px 6px 10px;
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    background: var(--panel);
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .back:hover {
+    border-color: var(--lime);
+    color: var(--lime);
+    box-shadow: 0 0 12px var(--lime-glow);
+  }
+
+  /* Sticker */
+  .sticker {
+    position: absolute;
+    top: -10px; right: 24px;
+    font-family: var(--display);
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--magenta);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transform: rotate(4deg);
+    box-shadow: 0 0 16px rgba(255, 0, 168, 0.5), 2px 2px 0 var(--black);
+    border: 1px solid #cc0085;
+    z-index: 5;
+    letter-spacing: 0.05em;
+  }
+
+  /* View system */
+  .view { display: none; animation: zoomin 0.3s cubic-bezier(.2,.7,.2,1); }
+  .view.on { display: block; }
+  @keyframes zoomin {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scrollbar */
+  .main::-webkit-scrollbar { width: 12px; }
+  .main::-webkit-scrollbar-track { background: var(--black); }
+  .main::-webkit-scrollbar-thumb {
+    background: var(--panel-2);
+    border: 2px solid var(--black);
+    border-radius: 6px;
+  }
+  .main::-webkit-scrollbar-thumb:hover { background: var(--lime-dark); }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    right: 24px; bottom: 24px;
+    z-index: 50;
+    background: var(--black);
+    border: 2px solid var(--lime);
+    color: var(--lime);
+    padding: 12px 18px;
+    border-radius: 999px;
+    font-family: var(--display);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.05em;
+    box-shadow:
+      0 0 0 2px var(--black),
+      0 0 24px var(--lime-glow),
+      0 4px 0 var(--black);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .fab:hover {
+    transform: translateY(-2px);
+    background: var(--lime);
+    color: var(--black);
+    box-shadow:
+      0 0 0 2px var(--black),
+      0 0 32px var(--lime-glow),
+      0 6px 0 var(--black);
+  }
+
+</style>
+</head>
+<body>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <span class="blink"></span>
+  <span>FLOWLIX://merchant-terminal</span>
+  <span class="sep">::</span>
+  <span>v4.2.0_sandbox</span>
+  <span class="sep">::</span>
+  <span>session=a8f3d2</span>
+  <div class="right">
+    <span>MEM: 42%</span>
+    <span class="online">● ONLINE</span>
+    <span id="clock">00:00:00</span>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">F</div>
+      <div>
+        <div class="logo-text">Flowlix</div>
+        <div class="logo-sub">::merchant</div>
+      </div>
+    </div>
+
+    <div class="ws-chip">
+      <div class="ws-avatar">M</div>
+      <div class="ws-meta">
+        <div class="ws-name">Marktplatz 24</div>
+        <div class="ws-sub">EUR // berlin</div>
+      </div>
+    </div>
+
+    <div class="nav-label">workspace</div>
+    <button class="nav-item" data-view="dashboard">
+      <span class="ico">◉</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" data-view="transactions">
+      <span class="ico">▤</span>
+      <span>Transactions</span>
+      <span class="count">247</span>
+    </button>
+    <button class="nav-item">
+      <span class="ico">◈</span>
+      <span>Payouts</span>
+    </button>
+    <button class="nav-item">
+      <span class="ico">♛</span>
+      <span>Customers</span>
+    </button>
+    <button class="nav-item new">
+      <span class="ico">⚠</span>
+      <span>Disputes</span>
+      <span class="count">2</span>
+    </button>
+
+    <div class="nav-label">developer</div>
+    <button class="nav-item">
+      <span class="ico">&lt;/&gt;</span>
+      <span>API + Hooks</span>
+    </button>
+    <button class="nav-item">
+      <span class="ico">⚙</span>
+      <span>Settings</span>
+    </button>
+
+    <div class="sidebar-foot">
+      <div class="mode-toggle">
+        <button class="on">★ SANDBOX</button>
+        <button>LIVE</button>
+      </div>
+      <div class="user-box">
+        <div class="user-avatar">SF</div>
+        <div>
+          <div class="user-name">Sergei F.</div>
+          <div class="user-mail">@sergei.frolov</div>
+        </div>
+        <div class="user-status"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view on" id="view-dashboard">
+      <div class="topbar">
+        <div class="page-title">
+          <h1>OVERVIEW</h1>
+          <div class="subtitle">// cmd: stats --range=30d <span class="v">● live</span></div>
+        </div>
+        <div class="top-actions">
+          <div class="range-pick">
+            <button>24h</button>
+            <button>7d</button>
+            <button class="on">30d</button>
+            <button>90d</button>
+          </div>
+          <button class="pill ghost">
+            <span>⬇</span> EXPORT
+          </button>
+          <button class="pill">
+            <span>＋</span> NEW PAYMENT
+          </button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- Marquee -->
+        <div class="marquee">
+          <div class="marquee-track">
+            <span>◆ SANDBOX MODE ACTIVE</span>
+            <span class="accent">◆ TEST DATA ONLY</span>
+            <span>◆ NO REAL €€€</span>
+            <span class="accent">◆ VOLUME ↑ 24.3% THIS WEEK</span>
+            <span>◆ SYSTEM OPERATIONAL</span>
+            <span class="accent">◆ 3DS DECLINES ELEVATED</span>
+            <span>◆ SANDBOX MODE ACTIVE</span>
+            <span class="accent">◆ TEST DATA ONLY</span>
+            <span>◆ NO REAL €€€</span>
+            <span class="accent">◆ VOLUME ↑ 24.3% THIS WEEK</span>
+            <span>◆ SYSTEM OPERATIONAL</span>
+            <span class="accent">◆ 3DS DECLINES ELEVATED</span>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat hero">
+            <span class="sticker">hot!</span>
+            <div class="stat-head">
+              <span class="stat-label">TOTAL VOLUME</span>
+              <span class="stat-delta up">▲ 24.3%</span>
+            </div>
+            <div class="stat-value"><span class="cur">€</span>894.77</div>
+            <div class="stat-foot">vs €720.50 last period</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-head">
+              <span class="stat-label">TXNS</span>
+              <span class="stat-delta up">+12</span>
+            </div>
+            <div class="stat-value">23</div>
+            <div class="stat-foot">from 11 prev.</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-head">
+              <span class="stat-label">OK</span>
+              <span class="stat-delta up">35%</span>
+            </div>
+            <div class="stat-value ok">8</div>
+            <div class="stat-foot">€421.30 auth'd</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-head">
+              <span class="stat-label">FAIL</span>
+              <span class="stat-delta down">61%</span>
+            </div>
+            <div class="stat-value err">14</div>
+            <div class="stat-foot">mostly 3DS</div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div class="row-split">
+          <div class="win">
+            <div class="win-title">
+              chart.exe — transactions_per_day.dat
+              <span class="ctl">
+                <span>_</span>
+                <span>□</span>
+                <span>×</span>
+              </span>
+            </div>
+            <div class="panel-head-row">
+              <div>
+                <div class="panel-title"><span class="live"></span>TXN VOLUME</div>
+                <div class="panel-sub">// 30d attempted, count mode</div>
+              </div>
+              <div class="range-pick">
+                <button class="on">COUNT</button>
+                <button>€UR</button>
+              </div>
+            </div>
+            <div class="chart-body">
+              <svg class="chart-svg" viewBox="0 0 760 220" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="chartArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#CCFF00" stop-opacity="0.45"/>
+                    <stop offset="1" stop-color="#CCFF00" stop-opacity="0"/>
+                  </linearGradient>
+                  <filter id="glow">
+                    <feGaussianBlur stdDeviation="3" result="b"/>
+                    <feMerge>
+                      <feMergeNode in="b"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Grid -->
+                <g stroke="#2A342A" stroke-width="1" stroke-dasharray="2 4">
+                  <line x1="40" y1="20" x2="750" y2="20"/>
+                  <line x1="40" y1="75" x2="750" y2="75"/>
+                  <line x1="40" y1="130" x2="750" y2="130"/>
+                  <line x1="40" y1="185" x2="750" y2="185"/>
+                </g>
+
+                <!-- Axis labels -->
+                <g font-family="VT323" font-size="13" fill="#5A685A">
+                  <text x="8" y="24">8</text>
+                  <text x="8" y="79">6</text>
+                  <text x="8" y="134">4</text>
+                  <text x="8" y="189">2</text>
+                  <text x="8" y="204">0</text>
+
+                  <text x="80" y="215" text-anchor="middle">apr11</text>
+                  <text x="195" y="215" text-anchor="middle">apr12</text>
+                  <text x="310" y="215" text-anchor="middle">apr14</text>
+                  <text x="425" y="215" text-anchor="middle">apr15</text>
+                  <text x="540" y="215" text-anchor="middle">apr17</text>
+                  <text x="655" y="215" text-anchor="middle">apr20</text>
+                </g>
+
+                <!-- Area fill -->
+                <path d="M 80 75 L 195 20 L 310 30 L 425 130 L 540 130 L 655 158 L 655 200 L 80 200 Z"
+                      fill="url(#chartArea)"/>
+
+                <!-- Line -->
+                <path d="M 80 75 L 195 20 L 310 30 L 425 130 L 540 130 L 655 158"
+                      stroke="#CCFF00" stroke-width="2.5" fill="none"
+                      stroke-linecap="square" stroke-linejoin="miter"
+                      filter="url(#glow)"/>
+
+                <!-- Dots as squares (pixel style) -->
+                <g fill="#CCFF00" stroke="#0A0E0A" stroke-width="2">
+                  <rect x="76" y="71" width="8" height="8"/>
+                  <rect x="191" y="16" width="8" height="8"/>
+                  <rect x="306" y="26" width="8" height="8"/>
+                  <rect x="421" y="126" width="8" height="8"/>
+                  <rect x="536" y="126" width="8" height="8"/>
+                  <rect x="651" y="154" width="8" height="8"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="win">
+            <div class="win-title">
+              donut.exe — status.pie
+              <span class="ctl">
+                <span>_</span>
+                <span>□</span>
+                <span>×</span>
+              </span>
+            </div>
+            <div class="panel-head-row">
+              <div>
+                <div class="panel-title">STATUS</div>
+                <div class="panel-sub">// distribution</div>
+              </div>
+            </div>
+            <div class="donut-wrap">
+              <div style="position:relative;width:140px;height:140px;flex-shrink:0">
+                <svg width="140" height="140" viewBox="0 0 140 140">
+                  <circle cx="70" cy="70" r="54" fill="none" stroke="#1C221C" stroke-width="16"/>
+                  <!-- Succeeded 35% -->
+                  <circle cx="70" cy="70" r="54" fill="none"
+                          stroke="#00F078" stroke-width="16"
+                          stroke-dasharray="118.75 339.29"
+                          stroke-dashoffset="0"
+                          transform="rotate(-90 70 70)"
+                          style="filter: drop-shadow(0 0 6px rgba(0, 240, 120, 0.6))"/>
+                  <!-- Failed 61% -->
+                  <circle cx="70" cy="70" r="54" fill="none"
+                          stroke="#FF3355" stroke-width="16"
+                          stroke-dasharray="206.97 339.29"
+                          stroke-dashoffset="-118.75"
+                          transform="rotate(-90 70 70)"
+                          style="filter: drop-shadow(0 0 6px rgba(255, 51, 85, 0.6))"/>
+                  <!-- Pending 4% -->
+                  <circle cx="70" cy="70" r="54" fill="none"
+                          stroke="#FFB800" stroke-width="16"
+                          stroke-dasharray="13.57 339.29"
+                          stroke-dashoffset="-325.72"
+                          transform="rotate(-90 70 70)"
+                          style="filter: drop-shadow(0 0 6px rgba(255, 184, 0, 0.6))"/>
+                </svg>
+                <div class="donut-center">
+                  <div class="n">23</div>
+                  <div class="l">TOTAL</div>
+                </div>
+              </div>
+              <div class="legend-list">
+                <div class="legend-row">
+                  <div class="legend-chip" style="background:#00F078; box-shadow:0 0 8px rgba(0,240,120,0.5)"></div>
+                  <div class="legend-name">ok</div>
+                  <div class="legend-val">8<span class="legend-pct">·35%</span></div>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-chip" style="background:#FF3355; box-shadow:0 0 8px rgba(255,51,85,0.5)"></div>
+                  <div class="legend-name">fail</div>
+                  <div class="legend-val">14<span class="legend-pct">·61%</span></div>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-chip" style="background:#FFB800; box-shadow:0 0 8px rgba(255,184,0,0.5)"></div>
+                  <div class="legend-name">pending</div>
+                  <div class="legend-val">1<span class="legend-pct">·4%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent -->
+        <div class="win">
+          <div class="win-title">
+            recent_activity.log
+            <span class="ctl">
+              <span>_</span>
+              <span>□</span>
+              <span>×</span>
+            </span>
+          </div>
+          <div class="panel-head-row">
+            <div>
+              <div class="panel-title">RECENT HITS</div>
+              <div class="panel-sub">// last 5 events</div>
+            </div>
+            <button class="pill ghost" data-goto="transactions">
+              VIEW ALL <span>→</span>
+            </button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="padding-left:22px">ID</th>
+                <th class="num">€</th>
+                <th>STATUS</th>
+                <th>CARD</th>
+                <th>EMAIL</th>
+                <th class="num" style="padding-right:22px">WHEN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-goto="detail">
+                <td class="id" style="padding-left:22px"><span class="id-text">2189f3ac-511…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>49.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">sergei.frolov@flowlix.eu</td>
+                <td class="num time" style="padding-right:22px">2h</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">2974ea31-7bc…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>29.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">sergei.frolov@flowlix.eu</td>
+                <td class="num time" style="padding-right:22px">2d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">8acf1744-499…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>29.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">test@gmail.com</td>
+                <td class="num time" style="padding-right:22px">3d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">ceaca215-520…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>19.99</span></td>
+                <td><span class="status err">fail</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">test-h2h-3ds@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">61edde7a-db6…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>34.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">sergei.frolov@flowlix.eu</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ TRANSACTIONS ============ -->
+    <section class="view" id="view-transactions">
+      <div class="topbar">
+        <div class="page-title">
+          <h1>TXNS</h1>
+          <div class="subtitle">// cmd: ls transactions --all ● <span class="v">247 results</span></div>
+        </div>
+        <div class="top-actions">
+          <button class="pill ghost">
+            <span>▽</span> FILTER
+          </button>
+          <button class="pill ghost">
+            <span>⬇</span> EXPORT.CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <div class="toolbar">
+          <div class="search">
+            <input placeholder="query:: ID / email / last4 / order_ref …">
+            <kbd>⌘K</kbd>
+          </div>
+          <div class="filter-pills">
+            <button class="fp on"><span class="pip"></span>all <span class="n">247</span></button>
+            <button class="fp"><span class="pip" style="background:#00F078; box-shadow:0 0 6px #00F078"></span>ok <span class="n">189</span></button>
+            <button class="fp"><span class="pip" style="background:#FF3355; box-shadow:0 0 6px #FF3355"></span>fail <span class="n">53</span></button>
+            <button class="fp"><span class="pip" style="background:#FFB800; box-shadow:0 0 6px #FFB800"></span>pending <span class="n">5</span></button>
+          </div>
+        </div>
+
+        <div class="win">
+          <div class="win-title">
+            transactions.db — 247 rows
+            <span class="ctl">
+              <span>_</span>
+              <span>□</span>
+              <span>×</span>
+            </span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="padding-left:22px">ID</th>
+                <th class="num">€</th>
+                <th>STATUS</th>
+                <th>CARD</th>
+                <th>EMAIL</th>
+                <th class="num" style="padding-right:22px">WHEN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-goto="detail">
+                <td class="id" style="padding-left:22px"><span class="id-text">2189f3ac-511…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>49.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">sergei.frolov@flowlix.eu</td>
+                <td class="num time" style="padding-right:22px">2h</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">2974ea31-7bc…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>29.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">sergei.frolov@flowlix.eu</td>
+                <td class="num time" style="padding-right:22px">2d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">8acf1744-499…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>29.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">test@gmail.com</td>
+                <td class="num time" style="padding-right:22px">3d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">61edde7a-db6…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>34.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">sergei.frolov@flowlix.eu</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">63b2d09c-412…</span></td>
+                <td class="num"><span class="amt"><span class="cur">$</span>89.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">sergei.frolov@flowlix.eu</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">ceaca215-520…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>19.99</span></td>
+                <td><span class="status err">fail</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">test-h2h-3ds@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">dc3455f1-c96…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>49.99</span></td>
+                <td><span class="status err">fail</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">test-h2h@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">749d0261-49d…</span></td>
+                <td class="num"><span class="amt"><span class="cur">$</span>19.99</span></td>
+                <td><span class="status err">fail</span></td>
+                <td style="color:var(--txt-dim)">—</td>
+                <td class="email">test-usd@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">d0b7721d-e31…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>29.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">test-silverflow@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">cb898fe3-84a…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>29.99</span></td>
+                <td><span class="status err">fail</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•1111</span></td>
+                <td class="email">test-hpp-approve@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">d0f216b2-329…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>49.99</span></td>
+                <td><span class="status err">fail</span></td>
+                <td><span class="card-chip"><span class="brand mc">MC</span>•0002</span></td>
+                <td class="email">test-hpp@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">5d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">23311502-ea1…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>49.99</span></td>
+                <td><span class="status ok">ok</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">test-eur-control2@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">8d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">b9a8ed7c-77e…</span></td>
+                <td class="num"><span class="amt"><span class="cur">$</span>49.99</span></td>
+                <td><span class="status err">fail</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•2223</span></td>
+                <td class="email">test-usd-markt@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">8d</td>
+              </tr>
+              <tr>
+                <td class="id" style="padding-left:22px"><span class="id-text">d90c71a4-bcb…</span></td>
+                <td class="num"><span class="amt"><span class="cur">€</span>49.99</span></td>
+                <td><span class="status err">fail</span></td>
+                <td><span class="card-chip"><span class="brand">VISA</span>•0077</span></td>
+                <td class="email">test-eur-control@flowlix.dev</td>
+                <td class="num time" style="padding-right:22px">8d</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="page-foot">
+            <div>showing <span class="strong">1-14</span> of <span class="strong">247</span> rows</div>
+            <div class="pager">
+              <button>◂</button>
+              <button class="on">1</button>
+              <button>2</button>
+              <button>3</button>
+              <button>…</button>
+              <button>18</button>
+              <button>▸</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DETAIL ============ -->
+    <section class="view" id="view-detail">
+      <div class="topbar">
+        <div class="page-title">
+          <h1>PAYMENT</h1>
+          <div class="subtitle">// cmd: show 2189f3ac <span class="v">● ok</span></div>
+        </div>
+        <div class="top-actions">
+          <button class="pill ghost">
+            <span>⎘</span> COPY.json
+          </button>
+          <button class="pill ghost">
+            <span>↗</span> API
+          </button>
+        </div>
+      </div>
+
+      <div class="content">
+        <button class="back" data-goto="transactions">← back to transactions</button>
+
+        <!-- Hero -->
+        <div class="detail-hero">
+          <div>
+            <div style="display:flex;align-items:center;gap:16px">
+              <div class="amount-huge"><span class="cur">€</span>49.99</div>
+              <span class="status ok" style="font-size:14px;padding:5px 12px">ok</span>
+            </div>
+            <div class="detail-id-row">
+              <span class="id-badge">2189f3ac-5114-46d5-a74e-432a12250d9e</span>
+              <button class="pill ghost" style="padding:6px 12px;font-size:11px">⎘ COPY</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-direction:column">
+            <button class="pill ghost">
+              <span>◷</span> TIMELINE
+            </button>
+            <button class="pill magenta">
+              <span>↶</span> ISSUE REFUND
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid -->
+        <div class="detail-grid">
+          <div class="win kv-panel">
+            <div class="kv-head">GENERAL.sys</div>
+            <div class="kv-row">
+              <div class="kv-k">txn_id</div>
+              <div class="kv-v mono">2189f3ac-5114-46d5-a74e-432a12250d9e</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">client_order_id</div>
+              <div class="kv-v mono">5063e1d8-b811-4356-bf40-b81e1bdd1b54</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">type</div>
+              <div class="kv-v">Payment</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">status</div>
+              <div class="kv-v"><span class="status ok">ok</span></div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">description</div>
+              <div class="kv-v">Wireless Noise-Cancelling Headphones</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">mode</div>
+              <div class="kv-v"><span class="mode-pill">SANDBOX</span></div>
+            </div>
+          </div>
+
+          <div class="win kv-panel">
+            <div class="kv-head">PAYMENT.sys</div>
+            <div class="kv-row">
+              <div class="kv-k">amount</div>
+              <div class="kv-v"><span class="amt" style="font-size:15px"><span class="cur">€</span>49.99</span></div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">currency</div>
+              <div class="kv-v mono">EUR</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">refunded</div>
+              <div class="kv-v mono">€0.00</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">card</div>
+              <div class="kv-v"><span class="card-chip" style="justify-content:flex-end"><span class="brand">VISA</span>•• 2223</span></div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">card_country</div>
+              <div class="kv-v empty">—</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">3d_secure</div>
+              <div class="kv-v" style="color:var(--ok)">✓ authenticated · frictionless</div>
+            </div>
+          </div>
+
+          <div class="win kv-panel">
+            <div class="kv-head">CUSTOMER.sys</div>
+            <div class="kv-row">
+              <div class="kv-k">email</div>
+              <div class="kv-v"><a href="#">sergei.frolov@flowlix.eu</a></div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">name</div>
+              <div class="kv-v empty">—</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">ip_address</div>
+              <div class="kv-v mono">88.214.107.42</div>
+            </div>
+            <div class="kv-row">
+              <div class="kv-k">user_agent</div>
+              <div class="kv-v" style="font-size:11px;color:var(--txt-gray);font-family:var(--mono)">Mozilla/5.0 Mac·Safari 17</div>
+            </div>
+          </div>
+
+          <div class="win kv-panel">
+            <div class="kv-head">TIMELINE.log</div>
+            <div class="tl">
+              <div class="tl-item">
+                <div class="tl-dot done"></div>
+                <div class="tl-label">» payment created</div>
+                <div class="tl-time">20 apr 2026 · 12:52:38 UTC</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot done"></div>
+                <div class="tl-label">» 3DS authenticated</div>
+                <div class="tl-time">20 apr 2026 · 12:53:12 UTC</div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot done"></div>
+                <div class="tl-label">» succeeded</div>
+                <div class="tl-time">20 apr 2026 · 12:53:34 UTC</div>
+              </div>
+              <div class="tl-item muted">
+                <div class="tl-dot pending"></div>
+                <div class="tl-label">» refunded</div>
+                <div class="tl-time">pending…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Refund band -->
+        <div class="refund">
+          <div>
+            <div class="refund-title">REFUND THIS PAYMENT</div>
+            <div class="refund-sub">// funds → original card · ~5-10 business days</div>
+          </div>
+          <button class="pill danger" style="padding:10px 22px;font-size:14px">
+            ↶ REFUND €49.99
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- FAB -->
+<button class="fab">
+  <span>⬢</span> API DOCS
+</button>
+
+<script>
+  // View switching
+  const views = document.querySelectorAll('.view');
+  const navItems = document.querySelectorAll('.nav-item[data-view]');
+
+  function goTo(name) {
+    views.forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
+    navItems.forEach(n => {
+      const target = n.dataset.view;
+      const isActive = target === name || (target === 'transactions' && name === 'detail');
+      n.classList.toggle('active', isActive);
+    });
+    document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  goTo('dashboard');
+
+  navItems.forEach(n => n.addEventListener('click', () => goTo(n.dataset.view)));
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', (e) => { e.stopPropagation(); goTo(el.dataset.goto); });
+  });
+
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('clock').textContent = hh + ':' + mm + ':' + ss;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+</body>
+</html>

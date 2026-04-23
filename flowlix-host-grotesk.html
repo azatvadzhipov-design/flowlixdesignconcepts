@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flowlix — Merchant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-base: #354da3;
+    --primary-hover: #2b3f87;
+    --primary-100: #e7e9f9;
+    --quaternary-100: #eef0f9;
+
+    --white: #ffffff;
+    --canvas: #f8f8f8;
+    --canvas-hover: #f2f2f2;
+
+    --grey-600: #323337;
+    --grey-500: #525359;
+    --grey-500b: #434644;
+    --grey-400: #75767e;
+    --grey-300: #9a9ba1;
+    --grey-200: #bdbdbd;
+    --grey-100: #d2dad6;
+
+    --ok-bg: #e7f9eb;
+    --ok-fg: #35a35d;
+    --warn-bg: #fdf3e3;
+    --warn-fg: #a37635;
+    --err-bg: #f9e7ec;
+    --err-fg: #a33554;
+
+    --radius-card: 16px;
+    --radius-nav: 16px;
+
+    --font: 'Host Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+    --shadow-elev: 0 20px 60px rgba(50, 51, 55, 0.15), 0 4px 12px rgba(50, 51, 55, 0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--grey-600);
+    background: var(--white);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  input, textarea { font-family: inherit; }
+  table { border-collapse: collapse; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--canvas);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    overflow-y: auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brand-mark {
+    width: 44px; height: 44px;
+    background: var(--primary-base);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--white);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .brand:hover .brand-mark { transform: rotate(-3deg) scale(1.05); }
+  .brand-mark svg { width: 24px; height: 24px; }
+  .brand-text {
+    font-weight: 600;
+    font-size: 28px;
+    color: var(--grey-600);
+    letter-spacing: -0.01em;
+  }
+
+  .nav { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    padding: 10px 16px;
+    border-radius: var(--radius-nav);
+    color: var(--grey-400);
+    font-size: 15px;
+    width: 100%;
+    text-align: left;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+  }
+  .nav-item:hover { background: var(--quaternary-100); color: var(--grey-500); }
+  .nav-item:active { transform: scale(0.99); }
+  .nav-item.active { background: var(--quaternary-100); color: var(--primary-base); font-weight: 500; }
+  .nav-item svg { width: 22px; height: 22px; flex-shrink: 0; }
+  .nav-item .count {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--grey-300);
+    font-weight: 500;
+    background: var(--white);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .nav-item.active .count { color: var(--primary-base); background: var(--primary-100); }
+
+  .env-toggle {
+    display: flex;
+    width: 100%;
+    gap: 4px;
+    background: var(--white);
+    padding: 4px;
+    border-radius: var(--radius-nav);
+  }
+  .env-toggle button {
+    flex: 1;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--grey-400);
+    transition: background 0.15s, color 0.15s;
+  }
+  .env-toggle button:hover:not(.active) { color: var(--grey-500); }
+  .env-toggle button.active {
+    background: var(--quaternary-100);
+    color: var(--primary-base);
+    font-weight: 500;
+  }
+  .env-toggle button svg { width: 18px; height: 18px; }
+
+  .sidebar-foot { display: flex; flex-direction: column; gap: 4px; }
+  .foot-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 44px;
+    padding: 10px 16px;
+    border-radius: var(--radius-nav);
+    color: var(--grey-400);
+    font-size: 15px;
+    width: 100%;
+    transition: background 0.15s;
+  }
+  .foot-item:hover { background: var(--quaternary-100); color: var(--grey-500); }
+  .foot-item .company-mark {
+    width: 24px; height: 24px;
+    background: var(--primary-base);
+    color: var(--white);
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .foot-item .label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .foot-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* MAIN */
+  .main {
+    background: var(--white);
+    padding: 40px 48px 80px;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .page { display: none; animation: fadein 0.25s cubic-bezier(.2,.7,.2,1); }
+  .page.active { display: flex; flex-direction: column; gap: 40px; }
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-header { display: flex; flex-direction: column; gap: 16px; }
+  .page-header h1 {
+    font-size: 56px;
+    font-weight: 600;
+    color: var(--grey-600);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .page-header .greeting {
+    color: var(--grey-400);
+    font-size: 16px;
+  }
+  .page-header .greeting strong { color: var(--ok-fg); font-weight: 600; }
+  .page-header .greeting strong.down { color: var(--err-fg); }
+
+  .header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* STATS */
+  .stats-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .stat-hero {
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .stat-hero:hover { background: var(--canvas-hover); transform: translateY(-2px); }
+  .stat-hero .label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--grey-600);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .stat-hero .value-row {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .stat-hero .value {
+    font-size: 56px;
+    font-weight: 600;
+    color: var(--primary-base);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-hero .delta {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--grey-600);
+    opacity: 0.5;
+  }
+  .stat-hero .mini-chart {
+    margin-top: auto;
+    width: 100%;
+    height: 140px;
+    display: block;
+  }
+
+  .stats-stack {
+    display: grid;
+    grid-template-rows: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .stat-card:hover { background: var(--canvas-hover); transform: translateY(-2px); }
+  .stat-card .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--grey-600);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .stat-card .value-row { display: flex; gap: 10px; align-items: baseline; }
+  .stat-card .value {
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--primary-base);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-card .delta {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--grey-600);
+    opacity: 0.5;
+  }
+
+  /* CHART */
+  .chart-section {
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .chart-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--grey-500);
+  }
+  .range-picker {
+    display: flex;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 2px;
+  }
+  .range-picker button {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-400);
+    transition: background 0.15s, color 0.15s;
+  }
+  .range-picker button:hover:not(.active) { color: var(--grey-500); }
+  .range-picker button.active {
+    background: var(--primary-base);
+    color: var(--white);
+  }
+  .chart-wrap {
+    display: flex;
+    gap: 16px;
+    height: 320px;
+    width: 100%;
+    align-items: flex-end;
+  }
+  .y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-200);
+    padding: 8px 0;
+  }
+  .bars {
+    display: flex;
+    flex: 1;
+    gap: 12px;
+    align-items: flex-end;
+    height: 100%;
+  }
+  .bar {
+    flex: 1;
+    background: var(--primary-100);
+    border-radius: 12px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 16px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(.2,.7,.2,1), background 0.2s, height 0.4s cubic-bezier(.2,.7,.2,1);
+  }
+  .bar::before {
+    content: attr(data-val);
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary-base);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .bar:hover { background: #d5d9f1; transform: translateY(-4px); }
+  .bar:hover::before { opacity: 1; }
+  .bar .day {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--grey-500b);
+  }
+  .bar.peak { background: var(--primary-base); }
+  .bar.peak:hover { background: var(--primary-hover); }
+  .bar.peak::before { color: var(--white); opacity: 1; top: 18px; font-size: 28px; }
+  .bar.peak .day { color: var(--white); }
+
+  /* TABLE */
+  .table-panel {
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .table-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .table-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--grey-500);
+  }
+  .table-actions {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    background: var(--white);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .pill-tab {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-400);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .pill-tab:hover:not(.active) { color: var(--grey-500); background: var(--canvas); }
+  .pill-tab.active {
+    background: var(--quaternary-100);
+    color: var(--primary-base);
+    font-weight: 600;
+  }
+  .pill-tab .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .pill-tab .n { font-size: 12px; color: var(--grey-300); font-weight: 500; }
+  .pill-tab.active .n { color: var(--primary-base); }
+
+  .search-bar { display: flex; gap: 10px; align-items: center; }
+  .search-input-wrap { flex: 1; position: relative; }
+  .search-input {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--primary-100);
+    border-radius: 12px;
+    padding: 12px 16px 12px 42px;
+    font-size: 14px;
+    color: var(--grey-600);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-input::placeholder { color: var(--grey-300); }
+  .search-input:focus {
+    border-color: var(--primary-base);
+    box-shadow: 0 0 0 3px var(--primary-100);
+  }
+  .search-input-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--grey-300);
+    pointer-events: none;
+  }
+  .search-input-wrap kbd {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--canvas);
+    color: var(--grey-400);
+    font-size: 12px;
+    font-family: var(--font);
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--primary-100);
+  }
+
+  .txn-table { width: 100%; }
+  .txn-table thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--grey-300);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--primary-100);
+  }
+  .txn-table thead th.num { text-align: right; }
+  .txn-table thead th.sortable { cursor: pointer; user-select: none; transition: color 0.15s; }
+  .txn-table thead th.sortable:hover { color: var(--grey-500); }
+  .txn-table thead th .arrow {
+    display: inline-block;
+    margin-left: 4px;
+    opacity: 0.3;
+    transition: opacity 0.15s;
+  }
+  .txn-table thead th.sorted .arrow { opacity: 1; color: var(--primary-base); }
+  .txn-table tbody td {
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--grey-500);
+    border-bottom: 1px solid var(--primary-100);
+    vertical-align: middle;
+  }
+  .txn-table tbody tr:last-child td { border-bottom: none; }
+  .txn-table tbody tr { cursor: pointer; transition: background 0.1s; }
+  .txn-table tbody tr:hover { background: var(--primary-100); }
+  .txn-table td.num { text-align: right; }
+
+  .txn-id {
+    font-weight: 500;
+    color: var(--grey-500);
+    font-feature-settings: "tnum";
+  }
+  .txn-amount {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--grey-600);
+    font-feature-settings: "tnum";
+  }
+  .txn-amount .cur {
+    color: var(--grey-300);
+    font-weight: 400;
+    margin-right: 2px;
+  }
+  .txn-email { color: var(--grey-400); }
+  .txn-time {
+    color: var(--grey-300);
+    font-feature-settings: "tnum";
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .status-pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .status-pill.err { background: var(--err-bg); color: var(--err-fg); }
+  .status-pill.warn { background: var(--warn-bg); color: var(--warn-fg); }
+
+  .card-chip { display: inline-flex; align-items: center; gap: 8px; }
+  .card-brand {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    background: #1a1f71;
+    padding: 3px 6px;
+    border-radius: 3px;
+  }
+  .card-brand.mc { background: #c41f3a; }
+  .card-last {
+    color: var(--grey-400);
+    font-feature-settings: "tnum";
+    font-size: 13px;
+  }
+
+  .table-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    font-size: 13px;
+    color: var(--grey-400);
+  }
+  .pager { display: flex; gap: 4px; align-items: center; }
+  .pager button {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-400);
+    transition: background 0.15s, color 0.15s;
+  }
+  .pager button:hover:not(:disabled) {
+    background: var(--primary-100);
+    color: var(--primary-base);
+  }
+  .pager button.active { background: var(--primary-base); color: var(--white); }
+  .pager button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* DONUT */
+  .secondary-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .donut-panel {
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .donut-panel .title { font-size: 20px; font-weight: 600; color: var(--grey-500); }
+  .donut-wrap { display: flex; align-items: center; gap: 28px; }
+  .donut { width: 160px; height: 160px; position: relative; flex-shrink: 0; }
+  .donut circle { transition: stroke-width 0.2s; cursor: pointer; }
+  .donut circle:hover { stroke-width: 24; }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .donut-center .n {
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--primary-base);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .donut-center .l {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--grey-300);
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .legend { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .legend-item:hover { background: var(--primary-100); }
+  .legend-item .dot { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+  .legend-item .name { flex: 1; font-size: 13px; color: var(--grey-500); }
+  .legend-item .val { font-size: 14px; font-weight: 600; color: var(--grey-600); }
+  .legend-item .pct { font-size: 13px; color: var(--grey-300); margin-left: 6px; }
+
+  /* TOP CUSTOMERS */
+  .recent-panel {
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .recent-panel .title { font-size: 20px; font-weight: 600; color: var(--grey-500); }
+  .recent-list { display: flex; flex-direction: column; }
+  .recent-row {
+    display: grid;
+    grid-template-columns: 100px 1fr auto;
+    align-items: center;
+    padding: 12px 0;
+    gap: 16px;
+    border-bottom: 1px solid var(--primary-100);
+    cursor: pointer;
+    transition: padding 0.2s;
+  }
+  .recent-row:hover { padding-left: 8px; padding-right: 8px; }
+  .recent-row:last-child { border-bottom: none; }
+  .recent-row .amt {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--grey-600);
+    font-feature-settings: "tnum";
+  }
+  .recent-row .amt .cur { color: var(--grey-300); font-weight: 400; margin-right: 2px; }
+  .recent-row .info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .recent-row .desc {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--grey-600);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .recent-row .meta { font-size: 12px; color: var(--grey-300); }
+
+  /* BUTTONS */
+  .primary-btn {
+    background: var(--primary-base);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 12px;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .primary-btn:hover { background: var(--primary-hover); }
+  .primary-btn:active { transform: scale(0.98); }
+  .primary-btn svg { width: 18px; height: 18px; }
+  .ghost-btn {
+    background: var(--white);
+    color: var(--grey-500);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--primary-100);
+    transition: background 0.15s, border-color 0.15s, transform 0.1s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ghost-btn:hover {
+    background: var(--quaternary-100);
+    border-color: var(--primary-base);
+    color: var(--primary-base);
+  }
+  .ghost-btn:active { transform: scale(0.98); }
+  .ghost-btn svg { width: 16px; height: 16px; }
+
+  .danger-btn {
+    background: var(--err-fg);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 12px;
+    transition: opacity 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .danger-btn:hover { opacity: 0.9; }
+  .danger-btn:active { transform: scale(0.98); }
+  .danger-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* SETTINGS */
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--grey-400);
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab:hover:not(.active) { color: var(--grey-500); background: var(--canvas); }
+  .tab.active {
+    background: var(--quaternary-100);
+    color: var(--primary-base);
+    font-weight: 500;
+  }
+  .tab svg { width: 20px; height: 20px; }
+
+  .settings-section {
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .settings-section .section-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--grey-500);
+  }
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label { font-size: 13px; color: var(--grey-300); }
+  .field-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--grey-500);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .field-value .copy-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--grey-400);
+    transition: background 0.15s, color 0.15s;
+  }
+  .field-value .copy-btn:hover { background: var(--white); color: var(--primary-base); }
+  .field-value .copy-btn svg { width: 14px; height: 14px; }
+
+  .input-field {
+    background: var(--white);
+    border: 1px solid var(--primary-100);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: var(--grey-600);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input-field:focus {
+    border-color: var(--primary-base);
+    box-shadow: 0 0 0 3px var(--primary-100);
+  }
+
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .toggle .track {
+    position: absolute;
+    inset: 0;
+    background: var(--grey-100);
+    border-radius: 12px;
+    transition: background 0.2s;
+  }
+  .toggle .thumb {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 20px; height: 20px;
+    background: var(--white);
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .toggle input:checked ~ .track { background: var(--primary-base); }
+  .toggle input:checked ~ .thumb { transform: translateX(20px); }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--primary-100);
+    gap: 24px;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-row-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--grey-600);
+    margin-bottom: 4px;
+  }
+  .toggle-row-desc { font-size: 13px; color: var(--grey-400); }
+
+  /* DRAWER */
+  .drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(50, 51, 55, 0.35);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    backdrop-filter: blur(2px);
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: 540px;
+    max-width: 100vw;
+    background: var(--white);
+    z-index: 101;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(.2,.7,.2,1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-elev);
+    overflow: hidden;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--primary-100);
+  }
+  .drawer-title-row { display: flex; flex-direction: column; gap: 4px; }
+  .drawer-title { font-size: 20px; font-weight: 600; color: var(--grey-600); }
+  .drawer-subtitle {
+    font-size: 13px;
+    color: var(--grey-300);
+    font-feature-settings: "tnum";
+  }
+  .drawer-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--grey-400);
+    transition: background 0.15s, color 0.15s;
+  }
+  .drawer-close:hover { background: var(--canvas); color: var(--grey-600); }
+  .drawer-close svg { width: 20px; height: 20px; }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .detail-hero {
+    background: var(--canvas);
+    border-radius: var(--radius-card);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .detail-hero .value {
+    font-size: 48px;
+    font-weight: 600;
+    color: var(--primary-base);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .detail-hero .value .cur {
+    color: var(--grey-300);
+    font-size: 32px;
+    font-weight: 400;
+    margin-right: 4px;
+  }
+  .detail-hero .status-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .detail-section { display: flex; flex-direction: column; gap: 8px; }
+  .detail-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--grey-300);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--primary-100);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .k { font-size: 13px; color: var(--grey-400); }
+  .detail-row .v {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--grey-600);
+    text-align: right;
+    font-feature-settings: "tnum";
+    overflow-wrap: anywhere;
+  }
+  .detail-row .v a { color: var(--primary-base); }
+
+  .timeline { display: flex; flex-direction: column; gap: 16px; }
+  .timeline-item { display: flex; gap: 14px; position: relative; }
+  .timeline-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 7px;
+    bottom: -16px;
+    width: 2px;
+    background: var(--primary-100);
+  }
+  .timeline-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: var(--ok-fg);
+    border: 3px solid var(--ok-bg);
+    box-shadow: 0 0 0 1px var(--ok-fg);
+    z-index: 1;
+  }
+  .timeline-item.pending .timeline-dot {
+    background: var(--white);
+    border-color: var(--primary-100);
+    box-shadow: 0 0 0 1px var(--grey-200);
+  }
+  .timeline-body .label { font-size: 14px; font-weight: 500; color: var(--grey-600); }
+  .timeline-item.pending .timeline-body .label { color: var(--grey-300); font-weight: 400; }
+  .timeline-body .time {
+    font-size: 12px;
+    color: var(--grey-300);
+    margin-top: 2px;
+    font-feature-settings: "tnum";
+  }
+
+  .drawer-foot {
+    padding: 20px 28px;
+    border-top: 1px solid var(--primary-100);
+    background: var(--white);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--grey-600);
+    color: var(--white);
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 200;
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(.2,.7,.2,1), opacity 0.3s;
+    box-shadow: var(--shadow-elev);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast svg { width: 18px; height: 18px; color: var(--ok-fg); }
+  .toast.warn svg { color: var(--warn-fg); }
+  .toast.err svg { color: var(--err-fg); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--grey-300);
+    font-size: 14px;
+  }
+  .empty-state svg {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand" onclick="navigate('dashboard')">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 6 L20 6 M4 12 L14 12 M4 18 L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">Flowlix</div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-nav="dashboard" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="2" width="8" height="8" rx="1.5"/>
+          <rect x="14" y="2" width="8" height="8" rx="1.5"/>
+          <rect x="2" y="14" width="8" height="8" rx="1.5"/>
+          <rect x="14" y="14" width="8" height="8" rx="1.5"/>
+        </svg>
+        Dashboard
+      </button>
+      <button class="nav-item" data-nav="transactions" onclick="navigate('transactions')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M8 10 L16 10 M14 8 L16 10 L14 12 M16 14 L8 14 M10 12 L8 14 L10 16" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="10"/>
+        </svg>
+        Transactions
+        <span class="count">247</span>
+      </button>
+      <button class="nav-item" onclick="showToast('Payouts coming soon', 'warn')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="6" width="18" height="12" rx="2"/>
+          <circle cx="12" cy="12" r="2.5"/>
+        </svg>
+        Payouts
+      </button>
+      <button class="nav-item" onclick="showToast('Customers view coming soon', 'warn')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20 C4 15.58 7.58 13 12 13 C16.42 13 20 15.58 20 20" stroke-linecap="round"/>
+        </svg>
+        Customers
+      </button>
+      <button class="nav-item" onclick="showToast('You have 2 open disputes', 'warn')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 8 V13 M12 16.5 V16.7" stroke-linecap="round"/>
+        </svg>
+        Disputes
+        <span class="count">2</span>
+      </button>
+      <button class="nav-item" onclick="showToast('API dashboard coming soon', 'warn')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 8 L5 12 L9 16 M15 8 L19 12 L15 16" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        API & Webhooks
+      </button>
+      <button class="nav-item" data-nav="settings" onclick="navigate('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1 V5 M12 19 V23 M4.22 4.22 L7.05 7.05 M16.95 16.95 L19.78 19.78 M1 12 H5 M19 12 H23 M4.22 19.78 L7.05 16.95 M16.95 7.05 L19.78 4.22" stroke-linecap="round"/>
+        </svg>
+        Settings
+      </button>
+    </nav>
+
+    <div class="env-toggle">
+      <button class="active" data-env="sandbox" onclick="switchEnv('sandbox')">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11 4.5 L7 10 L10 10 L10 19.5 L14 14 L11 14 Z"/>
+        </svg>
+        Sandbox
+      </button>
+      <button data-env="production" onclick="switchEnv('production')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M13 2 L5 14 L12 14 L11 22 L19 10 L12 10 Z" stroke-linejoin="round"/>
+        </svg>
+        Production
+      </button>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="foot-item" onclick="showToast('Help center opening…', 'ok')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.5 9 C9.5 7.5 10.6 6.5 12 6.5 C13.4 6.5 14.5 7.5 14.5 9 C14.5 10.5 12 10.8 12 13 M12 16.5 V16.7" stroke-linecap="round"/>
+        </svg>
+        Help
+      </button>
+      <button class="foot-item" onclick="navigate('settings')">
+        <span class="company-mark">M</span>
+        <span class="label">Marktplatz 24</span>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M6 8 L10 12 L14 8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="page active" id="page-dashboard">
+
+      <div class="page-header">
+        <h1 id="greeting">Good morning, Sergei!</h1>
+        <div class="greeting">Your total volume has increased by <strong>+24.3%</strong> since last week</div>
+      </div>
+
+      <div class="stats-layout">
+        <div class="stat-hero" onclick="filterAndNavigate('all')">
+          <div class="label">TOTAL VOLUME</div>
+          <div class="value-row">
+            <div class="value">€ 894.77</div>
+            <div class="delta">+24.3%</div>
+          </div>
+          <svg class="mini-chart" viewBox="0 0 820 140" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#354da3" stop-opacity="0.25"/>
+                <stop offset="1" stop-color="#354da3" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M 0 90 C 80 60, 140 30, 210 42 C 280 55, 340 95, 410 90 C 480 85, 540 50, 610 35 C 680 22, 740 55, 820 75 L 820 140 L 0 140 Z" fill="url(#areaGrad)"/>
+            <path d="M 0 90 C 80 60, 140 30, 210 42 C 280 55, 340 95, 410 90 C 480 85, 540 50, 610 35 C 680 22, 740 55, 820 75" stroke="#354da3" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <g transform="translate(610 35)">
+              <rect x="-6" y="-6" width="12" height="12" rx="3" fill="#354da3"/>
+              <rect x="-3" y="-3" width="6" height="6" rx="1.5" fill="#e7e9f9"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="stats-stack">
+          <div class="stat-card" onclick="filterAndNavigate('all')">
+            <div class="label">TRANSACTIONS</div>
+            <div class="value-row">
+              <div class="value">23</div>
+              <div class="delta">+12</div>
+            </div>
+          </div>
+          <div class="stat-card" onclick="filterAndNavigate('ok')">
+            <div class="label">SUCCEEDED</div>
+            <div class="value-row">
+              <div class="value">8</div>
+              <div class="delta">+35%</div>
+            </div>
+          </div>
+          <div class="stat-card" onclick="filterAndNavigate('err')">
+            <div class="label">FAILED</div>
+            <div class="value-row">
+              <div class="value">14</div>
+              <div class="delta">-61%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-section">
+        <div class="chart-head">
+          <div class="chart-title">Transactions per day</div>
+          <div class="range-picker">
+            <button data-range="24h" onclick="setRange('24h')">24h</button>
+            <button data-range="7d" class="active" onclick="setRange('7d')">7d</button>
+            <button data-range="30d" onclick="setRange('30d')">30d</button>
+            <button data-range="90d" onclick="setRange('90d')">90d</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <div class="y-axis">
+            <div>8</div><div>6</div><div>4</div><div>2</div><div>0</div>
+          </div>
+          <div class="bars" id="barsRoot">
+            <div class="bar" style="height: 30%" data-val="2" onclick="barClick('Mon', 2)"><div class="day">Mon</div></div>
+            <div class="bar" style="height: 62%" data-val="5" onclick="barClick('Tue', 5)"><div class="day">Tue</div></div>
+            <div class="bar" style="height: 45%" data-val="3" onclick="barClick('Wed', 3)"><div class="day">Wed</div></div>
+            <div class="bar" style="height: 75%" data-val="6" onclick="barClick('Thu', 6)"><div class="day">Thu</div></div>
+            <div class="bar" style="height: 55%" data-val="4" onclick="barClick('Fri', 4)"><div class="day">Fri</div></div>
+            <div class="bar peak" style="height: 100%" data-val="7" onclick="barClick('Sat', 7)"><div class="day">Sat</div></div>
+            <div class="bar" style="height: 40%" data-val="3" onclick="barClick('Sun', 3)"><div class="day">Sun</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="secondary-row">
+        <div class="donut-panel">
+          <div class="title">Status distribution</div>
+          <div class="donut-wrap">
+            <div class="donut">
+              <svg viewBox="0 0 180 180" width="160" height="160">
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#eef0f9" stroke-width="20"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#35a35d" stroke-width="20"
+                        stroke-dasharray="153.94 439.82" stroke-dashoffset="0"
+                        transform="rotate(-90 90 90)" onclick="filterAndNavigate('ok')"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#a33554" stroke-width="20"
+                        stroke-dasharray="268.27 439.82" stroke-dashoffset="-153.94"
+                        transform="rotate(-90 90 90)" onclick="filterAndNavigate('err')"/>
+                <circle cx="90" cy="90" r="70" fill="none" stroke="#a37635" stroke-width="20"
+                        stroke-dasharray="17.59 439.82" stroke-dashoffset="-422.21"
+                        transform="rotate(-90 90 90)" onclick="filterAndNavigate('warn')"/>
+              </svg>
+              <div class="donut-center">
+                <div class="n">23</div>
+                <div class="l">Total</div>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item" onclick="filterAndNavigate('ok')">
+                <span class="dot" style="background:#35a35d"></span>
+                <span class="name">Succeeded</span>
+                <span class="val">8<span class="pct">· 35%</span></span>
+              </div>
+              <div class="legend-item" onclick="filterAndNavigate('err')">
+                <span class="dot" style="background:#a33554"></span>
+                <span class="name">Failed</span>
+                <span class="val">14<span class="pct">· 61%</span></span>
+              </div>
+              <div class="legend-item" onclick="filterAndNavigate('warn')">
+                <span class="dot" style="background:#a37635"></span>
+                <span class="name">Pending</span>
+                <span class="val">1<span class="pct">· 4%</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recent-panel">
+          <div class="title">Top customers</div>
+          <div class="recent-list">
+            <div class="recent-row" onclick="showToast('Customer profile coming soon', 'warn')">
+              <div class="amt"><span class="cur">€</span>114.97</div>
+              <div class="info">
+                <div class="desc">sergei.frolov@flowlix.eu</div>
+                <div class="meta">3 payments · VISA •• 2223</div>
+              </div>
+              <div><span class="status-pill ok">Active</span></div>
+            </div>
+            <div class="recent-row" onclick="showToast('Customer profile coming soon', 'warn')">
+              <div class="amt"><span class="cur">€</span>29.99</div>
+              <div class="info">
+                <div class="desc">test@gmail.com</div>
+                <div class="meta">1 payment · VISA •• 2223</div>
+              </div>
+              <div><span class="status-pill ok">Active</span></div>
+            </div>
+            <div class="recent-row" onclick="showToast('Customer profile coming soon', 'warn')">
+              <div class="amt"><span class="cur">€</span>69.98</div>
+              <div class="info">
+                <div class="desc">test-h2h-3ds@flowlix.dev</div>
+                <div class="meta">2 attempts · VISA •• 2223</div>
+              </div>
+              <div><span class="status-pill err">Failed</span></div>
+            </div>
+            <div class="recent-row" onclick="showToast('Customer profile coming soon', 'warn')">
+              <div class="amt"><span class="cur">€</span>49.99</div>
+              <div class="info">
+                <div class="desc">test-hpp@flowlix.dev</div>
+                <div class="meta">1 attempt · MC •• 0002</div>
+              </div>
+              <div><span class="status-pill err">Failed</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ TRANSACTIONS ============ -->
+    <section class="page" id="page-transactions">
+
+      <div class="header-row">
+        <div class="page-header">
+          <h1>Transactions</h1>
+          <div class="greeting">247 transactions in the last 30 days</div>
+        </div>
+        <div class="header-actions">
+          <button class="ghost-btn" onclick="showToast('Exporting CSV…', 'ok')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 V16 M8 12 L12 16 L16 12 M5 20 H19" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export CSV
+          </button>
+          <button class="primary-btn" onclick="showToast('New payment link created', 'ok')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5 V19 M5 12 H19" stroke-linecap="round"/></svg>
+            New payment
+          </button>
+        </div>
+      </div>
+
+      <div class="table-panel">
+        <div class="search-bar">
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3" stroke-linecap="round"/></svg>
+            <input class="search-input" id="txSearch" placeholder="Search by ID, email, last 4, or order reference…" oninput="filterTxns()">
+            <kbd>⌘K</kbd>
+          </div>
+        </div>
+
+        <div class="table-head">
+          <div class="table-title"><span id="txCount">14</span> results</div>
+          <div class="table-actions">
+            <button class="pill-tab active" data-filter="all" onclick="setFilter('all')">
+              <span class="dot" style="background:#354da3"></span>
+              All <span class="n">247</span>
+            </button>
+            <button class="pill-tab" data-filter="ok" onclick="setFilter('ok')">
+              <span class="dot" style="background:var(--ok-fg)"></span>
+              Succeeded <span class="n">189</span>
+            </button>
+            <button class="pill-tab" data-filter="err" onclick="setFilter('err')">
+              <span class="dot" style="background:var(--err-fg)"></span>
+              Failed <span class="n">53</span>
+            </button>
+            <button class="pill-tab" data-filter="warn" onclick="setFilter('warn')">
+              <span class="dot" style="background:var(--warn-fg)"></span>
+              Pending <span class="n">5</span>
+            </button>
+          </div>
+        </div>
+
+        <table class="txn-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="id" onclick="sortBy('id')">ID <span class="arrow">↕</span></th>
+              <th class="num sortable" data-sort="amount" onclick="sortBy('amount')">Amount <span class="arrow">↕</span></th>
+              <th class="sortable" data-sort="status" onclick="sortBy('status')">Status <span class="arrow">↕</span></th>
+              <th>Card</th>
+              <th>Email</th>
+              <th class="num sortable sorted" data-sort="time" onclick="sortBy('time')">Created <span class="arrow">↓</span></th>
+            </tr>
+          </thead>
+          <tbody id="txTbody"></tbody>
+        </table>
+
+        <div class="table-pagination">
+          <div>Showing <span id="pageFrom">1</span>–<span id="pageTo">14</span> of <span id="pageTotal">247</span></div>
+          <div class="pager" id="pager">
+            <button onclick="setPage(current - 1)" id="prevBtn">‹</button>
+            <button class="active" onclick="setPage(1)">1</button>
+            <button onclick="setPage(2)">2</button>
+            <button onclick="setPage(3)">3</button>
+            <button disabled>…</button>
+            <button onclick="setPage(18)">18</button>
+            <button onclick="setPage(current + 1)" id="nextBtn">›</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="page" id="page-settings">
+
+      <div class="page-header">
+        <h1>Settings</h1>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="profile" onclick="setSettingsTab('profile')">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20 C4 15.58 7.58 13 12 13 C16.42 13 20 15.58 20 20"/>
+          </svg>
+          Profile
+        </button>
+        <button class="tab" data-tab="security" onclick="setSettingsTab('security')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2 L4 6 V13 C4 17 7 20.5 12 22 C17 20.5 20 17 20 13 V6 Z" stroke-linejoin="round"/>
+          </svg>
+          Security
+        </button>
+        <button class="tab" data-tab="team" onclick="setSettingsTab('team')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="9" cy="9" r="3"/>
+            <circle cx="17" cy="10" r="2.5"/>
+            <path d="M3 19 C3 16 5.5 14 9 14 C12.5 14 15 16 15 19 M14 19 C14.5 17 16 15.5 17 15.5 C19.5 15.5 21 17 21 19" stroke-linecap="round"/>
+          </svg>
+          Team
+        </button>
+        <button class="tab" data-tab="notifications" onclick="setSettingsTab('notifications')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 8 A6 6 0 0 1 18 8 V12 L20 15 H4 L6 12 Z M10 18 A2 2 0 0 0 14 18" stroke-linejoin="round"/>
+          </svg>
+          Notifications
+        </button>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div class="settings-tab-content" id="tab-profile" style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="settings-section">
+          <div class="section-title">Merchant details</div>
+          <div class="settings-grid">
+            <div class="field">
+              <div class="field-label">Name</div>
+              <input class="input-field" value="Marktplatz 24" onchange="showToast('Name updated', 'ok')">
+            </div>
+            <div class="field">
+              <div class="field-label">Status</div>
+              <div><span class="status-pill ok">Sandbox active</span></div>
+            </div>
+            <div class="field">
+              <div class="field-label">Merchant ID</div>
+              <div class="field-value">
+                <span>660e8400-e29b-41d4-a716-446655440000</span>
+                <button class="copy-btn" onclick="copyText('660e8400-e29b-41d4-a716-446655440000')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15 V5 C5 3.9 5.9 3 7 3 H15"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">Contact email</div>
+              <input class="input-field" value="sergei.frolov@flowlix.eu" onchange="showToast('Contact email updated', 'ok')">
+            </div>
+            <div class="field">
+              <div class="field-label">Website</div>
+              <input class="input-field" value="https://marktplatz24.test" onchange="showToast('Website updated', 'ok')">
+            </div>
+            <div class="field">
+              <div class="field-label">Created</div>
+              <div class="field-value">11 April 2026</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">Balance</div>
+          <div style="color: var(--grey-300); font-size: 14px;">Balance data is not yet available for this merchant</div>
+        </div>
+
+        <div class="settings-section">
+          <div style="display:flex; justify-content: space-between; align-items: center;">
+            <div class="section-title">API keys</div>
+            <button class="ghost-btn" onclick="showToast('New test key generated', 'ok')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5 V19 M5 12 H19" stroke-linecap="round"/></svg>
+              Generate
+            </button>
+          </div>
+          <div class="settings-grid">
+            <div class="field">
+              <div class="field-label">Test key</div>
+              <div class="field-value">
+                <span style="font-family: monospace; font-size: 13px;">sk_test_••••••••••••4e9f</span>
+                <button class="copy-btn" onclick="copyText('sk_test_xxxxxxxxxxxx4e9f')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15 V5 C5 3.9 5.9 3 7 3 H15"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label">Live key</div>
+              <div class="field-value" style="color: var(--grey-300);">Not available yet — complete KYB</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button class="primary-btn" onclick="showToast('Changes saved', 'ok')">Save changes</button>
+          <button class="ghost-btn" onclick="showToast('Changes reverted', 'warn')">Revert</button>
+        </div>
+      </div>
+
+      <!-- SECURITY TAB -->
+      <div class="settings-tab-content" id="tab-security" style="display: none; flex-direction: column; gap: 20px;">
+        <div class="settings-section">
+          <div class="section-title">Authentication</div>
+          <div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Two-factor authentication</div>
+                <div class="toggle-row-desc">Require a verification code in addition to your password</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" checked onchange="showToast(this.checked ? '2FA enabled' : '2FA disabled', this.checked ? 'ok' : 'warn')">
+                <span class="track"></span><span class="thumb"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Passwordless login</div>
+                <div class="toggle-row-desc">Send a magic link to your email instead of using a password</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" onchange="showToast(this.checked ? 'Passwordless enabled' : 'Passwordless disabled', this.checked ? 'ok' : 'warn')">
+                <span class="track"></span><span class="thumb"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Require SSO for team</div>
+                <div class="toggle-row-desc">Force single sign-on for all team members</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" onchange="showToast(this.checked ? 'SSO enforced' : 'SSO optional', this.checked ? 'ok' : 'warn')">
+                <span class="track"></span><span class="thumb"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">Active sessions</div>
+          <div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">MacBook Pro · Berlin, DE</div>
+                <div class="toggle-row-desc">Chrome 128 · Current session · Last active just now</div>
+              </div>
+              <button class="ghost-btn" disabled style="opacity: 0.5;">Current</button>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">iPhone 15 · Berlin, DE</div>
+                <div class="toggle-row-desc">Safari mobile · Last active 3 hours ago</div>
+              </div>
+              <button class="ghost-btn" onclick="showToast('Session revoked', 'warn'); this.parentElement.style.opacity='0.4'; this.disabled=true; this.textContent='Revoked';">Revoke</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEAM TAB -->
+      <div class="settings-tab-content" id="tab-team" style="display: none; flex-direction: column; gap: 20px;">
+        <div class="settings-section">
+          <div style="display:flex; justify-content: space-between; align-items: center;">
+            <div class="section-title">Team members</div>
+            <button class="primary-btn" onclick="showToast('Invite sent', 'ok')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5 V19 M5 12 H19" stroke-linecap="round"/></svg>
+              Invite member
+            </button>
+          </div>
+          <div>
+            <div class="toggle-row" style="align-items: center;">
+              <div style="display:flex; gap: 12px; align-items: center;">
+                <div style="width: 36px; height: 36px; background: var(--primary-base); color: white; border-radius: 50%; display: grid; place-items: center; font-weight: 600;">SF</div>
+                <div>
+                  <div class="toggle-row-title">Sergei Frolov <span style="font-weight: 400; color: var(--grey-300); font-size: 13px;">(you)</span></div>
+                  <div class="toggle-row-desc">sergei.frolov@flowlix.eu · Owner</div>
+                </div>
+              </div>
+              <span class="status-pill ok">Owner</span>
+            </div>
+            <div class="toggle-row" style="align-items: center;">
+              <div style="display:flex; gap: 12px; align-items: center;">
+                <div style="width: 36px; height: 36px; background: #a37635; color: white; border-radius: 50%; display: grid; place-items: center; font-weight: 600;">AK</div>
+                <div>
+                  <div class="toggle-row-title">Anna Kowalski</div>
+                  <div class="toggle-row-desc">anna.k@flowlix.eu · Admin</div>
+                </div>
+              </div>
+              <button class="ghost-btn" onclick="showToast('Member removed', 'warn'); this.parentElement.style.opacity='0.4'; this.disabled=true;">Remove</button>
+            </div>
+            <div class="toggle-row" style="align-items: center;">
+              <div style="display:flex; gap: 12px; align-items: center;">
+                <div style="width: 36px; height: 36px; background: #35a35d; color: white; border-radius: 50%; display: grid; place-items: center; font-weight: 600;">TM</div>
+                <div>
+                  <div class="toggle-row-title">Tomas Müller</div>
+                  <div class="toggle-row-desc">tomas@flowlix.eu · Viewer · Invite pending</div>
+                </div>
+              </div>
+              <button class="ghost-btn" onclick="showToast('Invite resent', 'ok')">Resend</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS TAB -->
+      <div class="settings-tab-content" id="tab-notifications" style="display: none; flex-direction: column; gap: 20px;">
+        <div class="settings-section">
+          <div class="section-title">Email notifications</div>
+          <div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Successful payments</div>
+                <div class="toggle-row-desc">Get notified when a payment succeeds</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" checked onchange="showToast('Preference saved', 'ok')">
+                <span class="track"></span><span class="thumb"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Failed payments</div>
+                <div class="toggle-row-desc">Get notified when a payment fails</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" checked onchange="showToast('Preference saved', 'ok')">
+                <span class="track"></span><span class="thumb"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Weekly summary</div>
+                <div class="toggle-row-desc">Volume and conversion metrics every Monday morning</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" checked onchange="showToast('Preference saved', 'ok')">
+                <span class="track"></span><span class="thumb"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-row-title">Product updates</div>
+                <div class="toggle-row-desc">Occasional emails about new features and improvements</div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" onchange="showToast('Preference saved', 'ok')">
+                <span class="track"></span><span class="thumb"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div class="drawer-title-row">
+      <div class="drawer-title">Payment detail</div>
+      <div class="drawer-subtitle" id="drawerTxId">—</div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6 L18 18 M18 6 L6 18" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button class="ghost-btn" onclick="copyText(currentTxn ? currentTxn.id : '')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15 V5 C5 3.9 5.9 3 7 3 H15"/></svg>
+      Copy ID
+    </button>
+    <button class="danger-btn" onclick="issueRefund()" id="refundBtn">Issue refund</button>
+  </div>
+</aside>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12 L10 17 L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="toastMsg">Saved</span>
+</div>
+
+<script>
+  const TXNS = [
+    { id: '2189f3ac-5114-46d5-a74e-432a12250d9e', amount: 49.99, currency: '€', status: 'ok', card: 'VISA', last4: '2223', email: 'sergei.frolov@flowlix.eu', time: '2h ago', timestamp: Date.now() - 2*3600000, desc: 'Wireless Noise-Cancelling Headphones' },
+    { id: '2974ea31-7bcf-42ac-8b99-c79f12a65e21', amount: 29.99, currency: '€', status: 'ok', card: 'VISA', last4: '2223', email: 'sergei.frolov@flowlix.eu', time: '2d ago', timestamp: Date.now() - 2*86400000, desc: 'Bluetooth Speaker' },
+    { id: '8acf1744-4998-4a93-b0a1-99b0a1fcbbcd', amount: 29.99, currency: '€', status: 'ok', card: 'VISA', last4: '2223', email: 'test@gmail.com', time: '3d ago', timestamp: Date.now() - 3*86400000, desc: 'USB-C Cable' },
+    { id: '61edde7a-db65-c2a4-9845-ab65c2e29b41', amount: 34.99, currency: '€', status: 'ok', card: 'VISA', last4: '2223', email: 'sergei.frolov@flowlix.eu', time: '5d ago', timestamp: Date.now() - 5*86400000, desc: 'Wireless Charger' },
+    { id: '63b2d09c-412a-4a93-8b88-c79f12a65e21', amount: 89.99, currency: '$', status: 'ok', card: 'VISA', last4: '2223', email: 'sergei.frolov@flowlix.eu', time: '5d ago', timestamp: Date.now() - 5*86400000, desc: 'Premium Subscription' },
+    { id: 'ceaca215-207d-4c99-8b77-4c65d88f9921', amount: 19.99, currency: '€', status: 'err', card: 'VISA', last4: '2223', email: 'test-h2h-3ds@flowlix.dev', time: '5d ago', timestamp: Date.now() - 5*86400000, desc: '3DS Authentication Failed' },
+    { id: 'dc3455f1-c96a-4783-a1bf-c96a88d51121', amount: 49.99, currency: '€', status: 'err', card: 'VISA', last4: '2223', email: 'test-h2h@flowlix.dev', time: '5d ago', timestamp: Date.now() - 5*86400000, desc: 'Card Declined' },
+    { id: '749d0261-49da-4c91-b88a-c96a88d51121', amount: 19.99, currency: '$', status: 'err', card: 'VISA', last4: '0077', email: 'test-usd@flowlix.dev', time: '5d ago', timestamp: Date.now() - 5*86400000, desc: 'Insufficient Funds' },
+    { id: 'd0b7721d-e31f-4912-b88b-c79f12a65e21', amount: 29.99, currency: '€', status: 'ok', card: 'VISA', last4: '2223', email: 'test-silverflow@flowlix.dev', time: '5d ago', timestamp: Date.now() - 5*86400000, desc: 'Monthly Plan' },
+    { id: 'cb898fe3-84a3-c2a4-9845-ab65c2e29b41', amount: 29.99, currency: '€', status: 'err', card: 'VISA', last4: '1111', email: 'test-hpp-approve@flowlix.dev', time: '5d ago', timestamp: Date.now() - 5*86400000, desc: 'Gateway Timeout' },
+    { id: 'd0f216b2-329a-8fab-b0a1-99b0a1fcbbcd', amount: 49.99, currency: '€', status: 'err', card: 'MC', last4: '0002', email: 'test-hpp@flowlix.dev', time: '5d ago', timestamp: Date.now() - 5*86400000, desc: 'Card Declined by Issuer' },
+    { id: '23311502-ea1a-c2a4-9845-ab65c2e29b41', amount: 49.99, currency: '€', status: 'ok', card: 'VISA', last4: '2223', email: 'test-eur-control2@flowlix.dev', time: '8d ago', timestamp: Date.now() - 8*86400000, desc: 'Annual Plan' },
+    { id: 'b9a8ed7c-77ef-4d91-b88a-c96a88d51121', amount: 49.99, currency: '$', status: 'err', card: 'VISA', last4: '2223', email: 'test-usd-markt@flowlix.dev', time: '8d ago', timestamp: Date.now() - 8*86400000, desc: 'USD Authorization Failed' },
+    { id: 'd90c71a4-bcbf-4a93-b88a-c96a88d51121', amount: 49.99, currency: '€', status: 'err', card: 'VISA', last4: '0077', email: 'test-eur-control@flowlix.dev', time: '8d ago', timestamp: Date.now() - 8*86400000, desc: 'Authentication Required' },
+  ];
+
+  let currentFilter = 'all';
+  let currentSort = { field: 'time', dir: 'desc' };
+  let currentSearch = '';
+  let current = 1;
+  let currentTxn = null;
+
+  function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('[data-nav]').forEach(n => {
+      n.classList.toggle('active', n.dataset.nav === page);
+    });
+    if (page === 'transactions') renderTable();
+    document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function filterAndNavigate(filter) {
+    navigate('transactions');
+    setTimeout(() => setFilter(filter), 100);
+  }
+
+  function switchEnv(env) {
+    document.querySelectorAll('[data-env]').forEach(b => {
+      b.classList.toggle('active', b.dataset.env === env);
+    });
+    showToast('Switched to ' + (env === 'sandbox' ? 'Sandbox' : 'Production'), env === 'sandbox' ? 'warn' : 'ok');
+  }
+
+  function setRange(range) {
+    document.querySelectorAll('[data-range]').forEach(b => {
+      b.classList.toggle('active', b.dataset.range === range);
+    });
+    showToast('Range: ' + range, 'ok');
+    const bars = document.querySelectorAll('.bar');
+    // Randomize bar heights for feedback, keep Sat as peak
+    const heights = { '24h': [25, 40, 20, 55, 35, 100, 30],
+                      '7d':  [30, 62, 45, 75, 55, 100, 40],
+                      '30d': [45, 55, 65, 70, 80, 100, 60],
+                      '90d': [60, 65, 75, 85, 90, 100, 70] };
+    const h = heights[range] || heights['7d'];
+    bars.forEach((bar, i) => { bar.style.height = h[i] + '%'; });
+  }
+
+  function barClick(day, val) {
+    showToast(day + ': ' + val + ' transactions', 'ok');
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    current = 1;
+    document.querySelectorAll('[data-filter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === filter);
+    });
+    renderTable();
+  }
+
+  function sortBy(field) {
+    if (currentSort.field === field) {
+      currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      currentSort.field = field;
+      currentSort.dir = 'desc';
+    }
+    document.querySelectorAll('[data-sort]').forEach(th => {
+      th.classList.toggle('sorted', th.dataset.sort === field);
+      const arrow = th.querySelector('.arrow');
+      if (th.dataset.sort === field) {
+        arrow.textContent = currentSort.dir === 'asc' ? '↑' : '↓';
+      } else {
+        arrow.textContent = '↕';
+      }
+    });
+    renderTable();
+  }
+
+  function filterTxns() {
+    currentSearch = document.getElementById('txSearch').value.toLowerCase();
+    current = 1;
+    renderTable();
+  }
+
+  function getFilteredTxns() {
+    return TXNS.filter(t => {
+      if (currentFilter !== 'all' && t.status !== currentFilter) return false;
+      if (currentSearch) {
+        const hay = (t.id + ' ' + t.email + ' ' + t.last4 + ' ' + t.desc).toLowerCase();
+        if (!hay.includes(currentSearch)) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      const dir = currentSort.dir === 'asc' ? 1 : -1;
+      if (currentSort.field === 'amount') return (a.amount - b.amount) * dir;
+      if (currentSort.field === 'time') return (a.timestamp - b.timestamp) * dir;
+      if (currentSort.field === 'id') return a.id.localeCompare(b.id) * dir;
+      if (currentSort.field === 'status') return a.status.localeCompare(b.status) * dir;
+      return 0;
+    });
+  }
+
+  function renderTable() {
+    const filtered = getFilteredTxns();
+    const tbody = document.getElementById('txTbody');
+    document.getElementById('txCount').textContent = filtered.length;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3-3" stroke-linecap="round"/>
+          </svg>
+          <div>No transactions match your filters</div>
+        </div>
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(t => {
+      const shortId = t.id.slice(0, 8) + '…' + t.id.slice(-6);
+      const label = t.status === 'ok' ? 'Succeeded' : t.status === 'err' ? 'Failed' : 'Pending';
+      return `<tr onclick="openDrawer('${t.id}')">
+        <td class="txn-id">${shortId}</td>
+        <td class="num"><span class="txn-amount"><span class="cur">${t.currency}</span>${t.amount.toFixed(2)}</span></td>
+        <td><span class="status-pill ${t.status}">${label}</span></td>
+        <td><span class="card-chip"><span class="card-brand ${t.card === 'MC' ? 'mc' : ''}">${t.card}</span><span class="card-last">•• ${t.last4}</span></span></td>
+        <td class="txn-email">${t.email}</td>
+        <td class="num txn-time">${t.time}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function setPage(p) {
+    if (p < 1 || p > 18) return;
+    current = p;
+    document.querySelectorAll('.pager button').forEach(b => {
+      const n = parseInt(b.textContent);
+      if (!isNaN(n)) b.classList.toggle('active', n === p);
+    });
+    const from = (p - 1) * 14 + 1;
+    const to = Math.min(p * 14, 247);
+    document.getElementById('pageFrom').textContent = from;
+    document.getElementById('pageTo').textContent = to;
+    showToast('Page ' + p, 'ok');
+  }
+
+  function openDrawer(txId) {
+    const t = TXNS.find(x => x.id === txId);
+    if (!t) return;
+    currentTxn = t;
+    document.getElementById('drawerTxId').textContent = t.id;
+
+    const fmtTime = (d) => d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const isRefunded = t.refunded;
+    const statusLabel = t.status === 'ok' ? 'Succeeded' : t.status === 'err' ? 'Failed' : 'Pending';
+
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="detail-hero">
+        <div class="value"><span class="cur">${t.currency}</span>${t.amount.toFixed(2)}</div>
+        <div class="status-row">
+          <span class="status-pill ${t.status}">${statusLabel}</span>
+          <span style="color: var(--grey-300); font-size: 13px;">${t.desc}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Payment</div>
+        <div class="detail-row"><span class="k">Amount</span><span class="v">${t.currency}${t.amount.toFixed(2)}</span></div>
+        <div class="detail-row"><span class="k">Currency</span><span class="v">${t.currency === '€' ? 'EUR' : 'USD'}</span></div>
+        <div class="detail-row"><span class="k">Card</span><span class="v"><span class="card-chip"><span class="card-brand ${t.card === 'MC' ? 'mc' : ''}">${t.card}</span><span class="card-last">•• ${t.last4}</span></span></span></div>
+        <div class="detail-row"><span class="k">3-D Secure</span><span class="v" style="color: var(--ok-fg);">Authenticated · frictionless</span></div>
+        <div class="detail-row"><span class="k">Refunded</span><span class="v">${isRefunded ? (t.currency + t.amount.toFixed(2)) : (t.currency + '0.00')}</span></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Customer</div>
+        <div class="detail-row"><span class="k">Email</span><span class="v"><a href="#">${t.email}</a></span></div>
+        <div class="detail-row"><span class="k">IP</span><span class="v">88.214.107.42</span></div>
+        <div class="detail-row"><span class="k">Description</span><span class="v">${t.desc}</span></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Timeline</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <div class="label">Payment created</div>
+              <div class="time">${fmtTime(new Date(t.timestamp))}</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <div class="label">3-D Secure authenticated</div>
+              <div class="time">${fmtTime(new Date(t.timestamp + 34000))}</div>
+            </div>
+          </div>
+          <div class="timeline-item ${t.status !== 'ok' ? 'pending' : ''}">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <div class="label">${statusLabel}</div>
+              <div class="time">${fmtTime(new Date(t.timestamp + 56000))}</div>
+            </div>
+          </div>
+          <div class="timeline-item ${!isRefunded ? 'pending' : ''}">
+            <div class="timeline-dot"></div>
+            <div class="timeline-body">
+              <div class="label">Refunded</div>
+              <div class="time">${isRefunded ? fmtTime(new Date()) : 'Pending…'}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const refundBtn = document.getElementById('refundBtn');
+    if (t.status !== 'ok') {
+      refundBtn.disabled = true;
+      refundBtn.textContent = 'Cannot refund';
+    } else if (isRefunded) {
+      refundBtn.disabled = true;
+      refundBtn.textContent = 'Already refunded';
+    } else {
+      refundBtn.disabled = false;
+      refundBtn.textContent = 'Refund ' + t.currency + t.amount.toFixed(2);
+    }
+
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('drawerOverlay').classList.add('open');
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('drawerOverlay').classList.remove('open');
+  }
+
+  function issueRefund() {
+    if (!currentTxn || currentTxn.status !== 'ok' || currentTxn.refunded) return;
+    currentTxn.refunded = true;
+    showToast('Refund of ' + currentTxn.currency + currentTxn.amount.toFixed(2) + ' issued', 'ok');
+    closeDrawer();
+    renderTable();
+  }
+
+  function setSettingsTab(tab) {
+    document.querySelectorAll('[data-tab]').forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === tab);
+    });
+    document.querySelectorAll('.settings-tab-content').forEach(c => {
+      c.style.display = c.id === 'tab-' + tab ? 'flex' : 'none';
+    });
+  }
+
+  function copyText(text) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('Copied to clipboard', 'ok'),
+        () => fallbackCopy(text)
+      );
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Copied to clipboard', 'ok'); }
+    catch(e) { showToast('Could not copy', 'err'); }
+    document.body.removeChild(ta);
+  }
+
+  let toastTimer;
+  function showToast(msg, type) {
+    type = type || 'ok';
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    toast.className = 'toast show' + (type !== 'ok' ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      navigate('transactions');
+      setTimeout(() => document.getElementById('txSearch').focus(), 200);
+    }
+    if (e.key === 'Escape') closeDrawer();
+  });
+
+  (function setGreeting() {
+    const h = new Date().getHours();
+    const g = h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('greeting').textContent = g + ', Sergei!';
+  })();
+
+  renderTable();
+</script>
+</body>
+</html>

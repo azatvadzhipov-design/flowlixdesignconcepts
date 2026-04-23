@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flowlix — Merchant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-base: #354da3;
+    --primary-hover: #2b3f87;
+    --primary-100: #e7e9f9;
+    --quaternary-100: #eef0f9;
+
+    --white: #ffffff;
+    --canvas-outer: #f3f3f3;
+    --canvas: #f8f8f8;
+    --canvas-hover: #f2f2f2;
+    --hairline: #ececec;
+
+    --ink-900: #121212;
+    --ink-700: #323337;
+    --ink-500: #525359;
+    --ink-400: #75767e;
+    --ink-300: #9a9ba1;
+    --ink-200: #c4c5cb;
+    --ink-100: #e5e5e9;
+
+    --ok-bg: #e8f7ed;
+    --ok-fg: #1e8540;
+    --ok-fg-bright: #22c55e;
+    --warn-bg: #fff1dd;
+    --warn-fg: #b7791f;
+    --err-bg: #fdecef;
+    --err-fg: #c2185b;
+    --err-fg-bright: #ef4444;
+
+    --accent-orange: #f29138;
+    --accent-blue: #2f8bd9;
+    --accent-magenta: #c026d3;
+    --accent-red: #e11d48;
+
+    --radius-card: 14px;
+    --radius-nav: 10px;
+    --radius-sm: 8px;
+
+    --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.02);
+    --shadow-elev: 0 20px 60px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
+    --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink-700);
+    background: var(--canvas-outer);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  input, textarea { font-family: inherit; font-size: inherit; }
+  table { border-collapse: collapse; }
+
+  /* ============ APP ============ */
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: 100vh;
+    background: var(--canvas-outer);
+  }
+
+  /* ============ SIDEBAR ============ */
+  .sidebar {
+    background: var(--white);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    border-right: 1px solid var(--hairline);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .brand-mark {
+    width: 26px; height: 26px;
+    background: var(--primary-base);
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    color: var(--white);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .brand:hover .brand-mark { transform: rotate(-4deg); }
+  .brand-mark svg { width: 16px; height: 16px; }
+  .brand-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-900);
+    letter-spacing: -0.01em;
+    flex: 1;
+  }
+  .brand-toggle {
+    color: var(--ink-300);
+    width: 20px; height: 20px;
+    display: grid; place-items: center;
+    font-size: 14px;
+  }
+
+  /* Search + Ask AI pinned items */
+  .quick-actions { display: flex; flex-direction: column; gap: 2px; }
+  .quick-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-nav);
+    color: var(--ink-500);
+    font-size: 13px;
+    width: 100%;
+    text-align: left;
+    transition: background 0.1s;
+  }
+  .quick-item:hover { background: var(--canvas); }
+  .quick-item svg { width: 18px; height: 18px; color: var(--ink-400); flex-shrink: 0; }
+  .quick-item .kbd {
+    margin-left: auto;
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-300);
+    background: var(--canvas);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .nav-label {
+    font-size: 11px;
+    color: var(--ink-300);
+    padding: 4px 10px;
+    letter-spacing: 0.02em;
+    margin-top: 4px;
+  }
+  .nav { display: flex; flex-direction: column; gap: 1px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 8px 10px;
+    border-radius: var(--radius-nav);
+    color: var(--ink-500);
+    font-size: 13px;
+    width: 100%;
+    text-align: left;
+    transition: background 0.1s, color 0.1s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--canvas); color: var(--ink-900); }
+  .nav-item.active { background: var(--canvas); color: var(--ink-900); font-weight: 500; }
+  .nav-item.active svg { color: var(--ink-900); }
+  .nav-item svg { width: 18px; height: 18px; color: var(--ink-400); flex-shrink: 0; }
+  .nav-item .badge {
+    margin-left: auto;
+    font-size: 10px;
+    background: var(--err-fg-bright);
+    color: var(--white);
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+  }
+  .nav-item .plus {
+    margin-left: auto;
+    color: var(--ink-300);
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+  }
+
+  /* Goals sub-items with progress rings */
+  .goal-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 6px 32px;
+    border-radius: var(--radius-nav);
+    color: var(--ink-500);
+    font-size: 12.5px;
+    width: 100%;
+    text-align: left;
+    transition: background 0.1s;
+    position: relative;
+  }
+  .goal-item::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    width: 6px;
+    height: 1px;
+    background: var(--ink-200);
+  }
+  .goal-item:hover { background: var(--canvas); }
+  .goal-item .name { flex: 1; }
+  .goal-item .ring {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+  .goal-item .pct {
+    font-size: 11px;
+    color: var(--ink-400);
+    font-variant-numeric: tabular-nums;
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .sidebar-foot {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline);
+  }
+  .foot-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-nav);
+    color: var(--ink-500);
+    font-size: 13px;
+    width: 100%;
+    text-align: left;
+    transition: background 0.1s;
+  }
+  .foot-item:hover { background: var(--canvas); }
+  .foot-item svg { width: 18px; height: 18px; color: var(--ink-400); flex-shrink: 0; }
+  .foot-item .aside {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-300);
+  }
+
+  /* ============ MAIN ============ */
+  .main-wrap {
+    display: grid;
+    grid-template-rows: 56px 1fr;
+    overflow: hidden;
+  }
+
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    background: var(--white);
+    border-bottom: 1px solid var(--hairline);
+    height: 56px;
+    position: relative;
+    z-index: 10;
+  }
+  .topbar-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-700);
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: var(--ink-500);
+    transition: background 0.1s;
+    border: 1px solid var(--hairline);
+    background: var(--white);
+  }
+  .icon-btn:hover { background: var(--canvas); color: var(--ink-900); }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 4px;
+    border-radius: 12px;
+    transition: background 0.1s;
+    cursor: pointer;
+    border: 1px solid var(--hairline);
+  }
+  .topbar-user:hover { background: var(--canvas); }
+  .user-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-base), var(--primary-hover));
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 13px; font-weight: 500; color: var(--ink-900); }
+  .user-mail { font-size: 11px; color: var(--ink-400); }
+  .topbar-user .chev { color: var(--ink-300); }
+
+  /* Main content area */
+  .main {
+    overflow-y: auto;
+    padding: 24px 28px 60px;
+    background: var(--canvas-outer);
+  }
+
+  /* ============ PAGES ============ */
+  .page { display: none; animation: fadein 0.25s cubic-bezier(.2,.7,.2,1); }
+  .page.active { display: block; }
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ DASHBOARD LAYOUT ============ */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .dash-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .dash-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: sticky;
+    top: 0;
+  }
+
+  /* ============ GREETING ============ */
+  .greeting-block {
+    margin-bottom: 8px;
+  }
+  .greeting {
+    font-family: var(--serif);
+    font-size: 52px;
+    font-weight: 400;
+    color: var(--ink-900);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .greeting em {
+    font-style: italic;
+    color: var(--primary-base);
+  }
+  .greeting-date {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-400);
+  }
+
+  /* ============ BALANCE CARD (big hero) ============ */
+  .balance-card {
+    background: var(--white);
+    border-radius: var(--radius-card);
+    padding: 28px;
+    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .balance-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .balance-lhs { display: flex; flex-direction: column; gap: 6px; }
+  .balance-label {
+    font-size: 12px;
+    color: var(--ink-400);
+    font-weight: 500;
+  }
+  .balance-value {
+    font-size: 42px;
+    font-weight: 600;
+    color: var(--ink-900);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .balance-value .decimals { color: var(--ink-300); font-weight: 500; }
+  .balance-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ok-fg);
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .balance-delta svg { width: 14px; height: 14px; }
+  .balance-delta .muted { color: var(--ink-400); font-weight: 400; margin-left: 4px; }
+
+  .balance-actions { display: flex; gap: 8px; }
+  .action-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+    border: 1px solid var(--hairline);
+    background: var(--white);
+    color: var(--ink-700);
+  }
+  .action-pill:hover {
+    background: var(--canvas);
+    box-shadow: var(--shadow-card);
+  }
+  .action-pill:active { transform: scale(0.98); }
+  .action-pill.primary {
+    background: var(--ink-900);
+    color: var(--white);
+    border-color: var(--ink-900);
+  }
+  .action-pill.primary:hover {
+    background: var(--ink-700);
+    border-color: var(--ink-700);
+  }
+  .action-pill svg { width: 14px; height: 14px; }
+
+  /* ============ CHART ============ */
+  .chart-wrap {
+    position: relative;
+    margin: 0 -8px;
+    user-select: none;
+  }
+  .chart-svg {
+    width: 100%;
+    height: 240px;
+    display: block;
+    overflow: visible;
+  }
+  .chart-tooltip {
+    position: absolute;
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    box-shadow: var(--shadow-pop);
+    min-width: 180px;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    opacity: 0;
+    z-index: 3;
+  }
+  .chart-tooltip.visible { opacity: 1; }
+  .chart-tooltip .tt-date {
+    color: var(--ink-500);
+    font-weight: 500;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .chart-tooltip .tt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+  .chart-tooltip .tt-row .bar {
+    width: 2px; height: 10px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+  .chart-tooltip .tt-row .k { color: var(--ink-500); flex: 1; }
+  .chart-tooltip .tt-row .v {
+    color: var(--ink-900);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-x-axis {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 8px 0;
+    font-size: 11px;
+    color: var(--ink-300);
+  }
+  .chart-x-axis span { cursor: pointer; transition: color 0.1s; padding: 4px 6px; border-radius: 6px; }
+  .chart-x-axis span:hover { color: var(--ink-700); background: var(--canvas); }
+  .chart-x-axis span.active { color: var(--ink-900); font-weight: 600; }
+
+  /* ============ INCOME/EXPENSE SPLIT ============ */
+  .ie-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .ie-card {
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .ie-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+  }
+  .ie-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ie-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ie-icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--canvas);
+    display: grid;
+    place-items: center;
+    color: var(--ink-500);
+  }
+  .ie-icon svg { width: 16px; height: 16px; }
+  .ie-icon.up { color: var(--ok-fg); }
+  .ie-icon.down { color: var(--err-fg); }
+  .ie-label { font-size: 12px; color: var(--ink-400); }
+  .ie-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .ie-delta.up { background: var(--ok-bg); color: var(--ok-fg); }
+  .ie-delta.down { background: var(--err-bg); color: var(--err-fg); }
+  .ie-value {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink-900);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .ie-value .decimals { color: var(--ink-300); font-weight: 500; }
+  .ie-subtext {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-400);
+  }
+  .ie-subtext strong { color: var(--ok-fg); font-weight: 600; }
+  .ie-subtext strong.down { color: var(--err-fg); }
+
+  /* ============ CARD STACK (right rail top) ============ */
+  .card-panel {
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .panel-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-900);
+  }
+  .panel-link {
+    font-size: 12px;
+    color: var(--accent-orange);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    transition: opacity 0.15s;
+  }
+  .panel-link:hover { opacity: 0.8; }
+
+  .card-list { display: flex; flex-direction: column; gap: 10px; }
+  .card-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .card-row:hover { transform: translateX(2px); }
+  .card-swatch {
+    width: 36px; height: 26px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-swatch::after {
+    content: "";
+    position: absolute;
+    bottom: 3px; right: 4px;
+    width: 16px; height: 6px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 1px;
+  }
+  .card-swatch.magenta { background: linear-gradient(135deg, #d946ef, #a21caf); }
+  .card-swatch.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .card-swatch.red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+  .card-swatch.slate { background: linear-gradient(135deg, #475569, #1e293b); }
+
+  .card-info { flex: 1; min-width: 0; }
+  .card-number {
+    font-size: 13px;
+    color: var(--ink-700);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .card-expires { font-size: 11px; color: var(--ink-400); margin-top: 1px; }
+  .card-amount {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-900);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .card-amount .decimals { color: var(--ink-300); font-weight: 500; }
+
+  .add-card-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px dashed var(--ink-200);
+    color: var(--ink-500);
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .add-card-btn:hover {
+    background: var(--canvas);
+    border-color: var(--primary-base);
+    color: var(--primary-base);
+  }
+
+  /* ============ SAVINGS BREAKDOWN ============ */
+  .savings-panel {
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .savings-label {
+    font-size: 12px;
+    color: var(--ink-400);
+  }
+  .savings-value {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--ink-900);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .savings-value .decimals { color: var(--ink-300); font-weight: 500; }
+
+  .stacked-bar {
+    display: flex;
+    height: 14px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--ink-100);
+    margin-top: 4px;
+  }
+  .stacked-bar .seg {
+    height: 100%;
+    transition: flex-grow 0.3s;
+    cursor: pointer;
+  }
+  .stacked-bar .seg:hover { opacity: 0.85; }
+
+  .stacked-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    font-size: 12px;
+  }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-500);
+    cursor: pointer;
+    padding: 3px 4px;
+    border-radius: 6px;
+    transition: background 0.1s;
+  }
+  .legend-chip:hover { background: var(--canvas); }
+  .legend-chip .dot {
+    width: 3px;
+    height: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .legend-chip .pct {
+    color: var(--ink-900);
+    font-weight: 600;
+    margin-left: auto;
+  }
+
+  .savings-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--canvas);
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: var(--ink-500);
+    margin-top: 4px;
+  }
+  .savings-footer svg { width: 16px; height: 16px; color: var(--ok-fg); flex-shrink: 0; }
+  .savings-footer strong { color: var(--ok-fg); font-weight: 600; }
+
+  /* ============ ACTIVITY TABLE ============ */
+  .activity-panel {
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .activity-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .activity-title-wrap { display: flex; align-items: baseline; gap: 12px; }
+  .activity-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink-900);
+  }
+  .activity-count { font-size: 13px; color: var(--ink-400); }
+  .activity-actions { display: flex; gap: 8px; }
+
+  .search-tiny {
+    position: relative;
+    width: 200px;
+  }
+  .search-tiny input {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 9px 12px 9px 34px;
+    font-size: 13px;
+    color: var(--ink-700);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-tiny input::placeholder { color: var(--ink-300); }
+  .search-tiny input:focus {
+    border-color: var(--primary-base);
+    box-shadow: 0 0 0 3px var(--primary-100);
+  }
+  .search-tiny svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px; height: 14px;
+    color: var(--ink-300);
+    pointer-events: none;
+  }
+
+  .tbl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-500);
+    background: var(--white);
+    transition: background 0.1s, border-color 0.1s, color 0.1s;
+  }
+  .tbl-btn:hover { background: var(--canvas); color: var(--ink-900); border-color: var(--ink-200); }
+  .tbl-btn svg { width: 14px; height: 14px; }
+
+  .activity-table {
+    width: 100%;
+  }
+  .activity-table thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-300);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--hairline);
+    letter-spacing: 0.02em;
+  }
+  .activity-table thead th.num { text-align: right; }
+  .activity-table thead th.sortable { cursor: pointer; user-select: none; }
+  .activity-table thead th.sortable:hover { color: var(--ink-500); }
+  .activity-table thead th .arrow {
+    display: inline-block;
+    margin-left: 3px;
+    opacity: 0.35;
+  }
+  .activity-table thead th.sorted .arrow { opacity: 1; color: var(--ink-700); }
+
+  .activity-table tbody td {
+    padding: 14px;
+    font-size: 13px;
+    color: var(--ink-500);
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: middle;
+  }
+  .activity-table tbody tr:last-child td { border-bottom: none; }
+  .activity-table tbody tr { cursor: pointer; transition: background 0.1s; }
+  .activity-table tbody tr:hover { background: var(--canvas); }
+  .activity-table td.num { text-align: right; }
+
+  .payment-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .payment-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    color: var(--white);
+    font-weight: 600;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+  .payment-icon.figma { background: #f24e1e; }
+  .payment-icon.figma-alt { background: linear-gradient(135deg, #a259ff 0%, #f24e1e 100%); }
+  .payment-icon.youtube { background: #ff0000; }
+  .payment-icon.coffee { background: #8b5e3c; }
+  .payment-icon.food { background: #f59e0b; }
+  .payment-icon.person { background: linear-gradient(135deg, #ec4899, #be185d); }
+  .payment-icon.gojek { background: #00aa13; }
+  .payment-icon.spotify { background: #1db954; }
+  .payment-icon.stripe { background: #635bff; }
+  .payment-icon.apple { background: #000; }
+  .payment-icon svg { width: 14px; height: 14px; }
+  .payment-name {
+    font-weight: 500;
+    color: var(--ink-900);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .status-pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .status-pill.err { background: var(--err-bg); color: var(--err-fg); }
+  .status-pill.warn { background: var(--warn-bg); color: var(--warn-fg); }
+
+  .type-chip { color: var(--ink-500); font-size: 13px; }
+  .amount-cell {
+    font-weight: 600;
+    color: var(--ink-900);
+    font-variant-numeric: tabular-nums;
+  }
+  .amount-cell.neg { color: var(--ink-900); }
+  .amount-cell.pos { color: var(--ok-fg); }
+
+  /* ============ PAGINATION ============ */
+  .pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    font-size: 13px;
+    color: var(--ink-400);
+  }
+  .pager { display: flex; gap: 4px; align-items: center; }
+  .pager button {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink-500);
+    transition: background 0.1s, color 0.1s;
+  }
+  .pager button:hover:not(:disabled) { background: var(--canvas); color: var(--ink-900); }
+  .pager button.active {
+    background: var(--ink-900);
+    color: var(--white);
+    font-weight: 500;
+  }
+  .pager button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ============ TRANSACTIONS PAGE ============ */
+  .page-header {
+    margin-bottom: 24px;
+  }
+  .page-header .title-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .page-title-big {
+    font-family: var(--serif);
+    font-size: 48px;
+    font-weight: 400;
+    color: var(--ink-900);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .page-title-big em { font-style: italic; color: var(--primary-base); }
+  .page-subtitle {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-400);
+  }
+
+  .filter-tabs {
+    display: flex;
+    background: var(--canvas);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 2px;
+  }
+  .filter-tab {
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--ink-400);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 500;
+    transition: background 0.1s, color 0.1s;
+  }
+  .filter-tab:hover:not(.active) { color: var(--ink-700); }
+  .filter-tab.active {
+    background: var(--white);
+    color: var(--ink-900);
+    font-weight: 600;
+    box-shadow: var(--shadow-card);
+  }
+  .filter-tab .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .filter-tab .n {
+    font-size: 11px;
+    opacity: 0.7;
+    font-weight: 500;
+  }
+
+  /* ============ SETTINGS PAGE ============ */
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 40px;
+  }
+  .settings-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: sticky;
+    top: 0;
+  }
+  .s-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: var(--ink-500);
+    font-size: 13px;
+    text-align: left;
+    transition: background 0.1s, color 0.1s;
+  }
+  .s-tab:hover:not(.active) { background: var(--canvas); color: var(--ink-900); }
+  .s-tab.active {
+    background: var(--canvas);
+    color: var(--ink-900);
+    font-weight: 600;
+  }
+  .s-tab svg { width: 16px; height: 16px; color: var(--ink-400); flex-shrink: 0; }
+  .s-tab.active svg { color: var(--ink-900); }
+
+  .settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .settings-section {
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    padding: 24px;
+  }
+  .settings-section + .settings-section { margin-top: 0; }
+  .settings-section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-900);
+    margin-bottom: 4px;
+  }
+  .settings-section-desc {
+    font-size: 13px;
+    color: var(--ink-400);
+    margin-bottom: 20px;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 24px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label {
+    font-size: 12px;
+    color: var(--ink-400);
+    font-weight: 500;
+  }
+  .input-field {
+    background: var(--white);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--ink-900);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .input-field:focus {
+    border-color: var(--primary-base);
+    box-shadow: 0 0 0 3px var(--primary-100);
+  }
+
+  .field-value-ro {
+    padding: 9px 12px;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ink-500);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .field-value-ro span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copy-btn {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    color: var(--ink-400);
+    transition: background 0.1s;
+  }
+  .copy-btn:hover { background: var(--white); color: var(--ink-900); }
+  .copy-btn svg { width: 12px; height: 12px; }
+
+  .toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .toggle .track {
+    position: absolute;
+    inset: 0;
+    background: var(--ink-200);
+    border-radius: 10px;
+    transition: background 0.2s;
+  }
+  .toggle .thumb {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--white);
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .toggle input:checked ~ .track { background: var(--ink-900); }
+  .toggle input:checked ~ .thumb { transform: translateX(16px); }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hairline);
+    gap: 24px;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-row:first-child { padding-top: 4px; }
+  .toggle-row-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-900);
+    margin-bottom: 3px;
+  }
+  .toggle-row-desc { font-size: 12px; color: var(--ink-400); }
+
+  .primary-btn {
+    background: var(--ink-900);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 10px;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .primary-btn:hover { background: var(--ink-700); }
+  .primary-btn:active { transform: scale(0.98); }
+  .primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .primary-btn svg { width: 16px; height: 16px; }
+
+  .ghost-btn {
+    background: var(--white);
+    color: var(--ink-500);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--hairline);
+    transition: background 0.15s, border-color 0.15s, transform 0.1s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ghost-btn:hover { background: var(--canvas); border-color: var(--ink-200); color: var(--ink-900); }
+  .ghost-btn:active { transform: scale(0.98); }
+  .ghost-btn svg { width: 14px; height: 14px; }
+
+  .danger-btn {
+    background: var(--err-fg-bright);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 10px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .danger-btn:hover { opacity: 0.9; }
+  .danger-btn:active { transform: scale(0.98); }
+  .danger-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ============ DRAWER ============ */
+  .drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    backdrop-filter: blur(2px);
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed;
+    top: 0; right: 0;
+    height: 100vh;
+    width: 480px;
+    max-width: 100vw;
+    background: var(--white);
+    z-index: 101;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(.2,.7,.2,1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-elev);
+    overflow: hidden;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .drawer-title { font-size: 16px; font-weight: 600; color: var(--ink-900); }
+  .drawer-sub {
+    font-size: 12px;
+    color: var(--ink-300);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .drawer-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--ink-400);
+    transition: background 0.15s, color 0.15s;
+  }
+  .drawer-close:hover { background: var(--canvas); color: var(--ink-900); }
+  .drawer-close svg { width: 18px; height: 18px; }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .detail-hero {
+    background: var(--canvas);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .detail-hero .amt {
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--ink-900);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .detail-hero .amt .decimals { color: var(--ink-300); font-weight: 500; }
+  .detail-hero .meta { display: flex; gap: 10px; align-items: center; }
+  .detail-hero .meta .desc { font-size: 12.5px; color: var(--ink-400); }
+
+  .detail-section { display: flex; flex-direction: column; gap: 6px; }
+  .detail-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-300);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .k { font-size: 12.5px; color: var(--ink-400); }
+  .detail-row .v {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-900);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .detail-row .v a { color: var(--primary-base); }
+
+  .timeline { display: flex; flex-direction: column; gap: 12px; }
+  .tl-item { display: flex; gap: 12px; position: relative; }
+  .tl-item:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 5px;
+    bottom: -12px;
+    width: 1.5px;
+    background: var(--ink-100);
+  }
+  .tl-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 2px;
+    background: var(--ok-fg);
+    box-shadow: 0 0 0 3px var(--ok-bg);
+    z-index: 1;
+  }
+  .tl-item.pending .tl-dot {
+    background: var(--white);
+    border: 1.5px solid var(--ink-200);
+    box-shadow: 0 0 0 3px var(--canvas);
+  }
+  .tl-body .label { font-size: 12.5px; font-weight: 500; color: var(--ink-900); }
+  .tl-item.pending .tl-body .label { color: var(--ink-300); font-weight: 400; }
+  .tl-body .time { font-size: 11px; color: var(--ink-300); margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+  .drawer-foot {
+    padding: 18px 24px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  /* ============ TOAST ============ */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink-900);
+    color: var(--white);
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 200;
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(.2,.7,.2,1), opacity 0.3s;
+    box-shadow: var(--shadow-pop);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast svg { width: 16px; height: 16px; color: var(--ok-fg-bright); }
+  .toast.warn svg { color: #fbbf24; }
+  .toast.err svg { color: var(--err-fg-bright); }
+
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--ink-300);
+    font-size: 13px;
+  }
+  .empty-state svg {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 10px;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand" onclick="navigate('dashboard')">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 6 L20 6 M4 12 L14 12 M4 18 L18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">Flowlix</div>
+      <div class="brand-toggle">⟨</div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="quick-item" onclick="focusSearch()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3-3" stroke-linecap="round"/>
+        </svg>
+        Search
+        <span class="kbd">⌘ K</span>
+      </button>
+      <button class="quick-item" onclick="showToast('Ask AI coming soon', 'warn')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 4 L14 10 L20 12 L14 14 L12 20 L10 14 L4 12 L10 10 Z" stroke-linejoin="round"/>
+        </svg>
+        Ask AI
+        <span class="kbd">⌘ D</span>
+      </button>
+    </div>
+
+    <div>
+      <div class="nav-label">Main menu</div>
+      <nav class="nav">
+        <button class="nav-item active" data-nav="dashboard" onclick="navigate('dashboard')">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M5 4 H19 L20 12 H4 Z M4 13 H20 V19 C20 19.5 19.5 20 19 20 H5 C4.5 20 4 19.5 4 19 Z"/>
+          </svg>
+          Dashboard
+        </button>
+        <button class="nav-item" onclick="showToast('Wallet view coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="7" width="18" height="13" rx="2"/>
+            <path d="M3 10 H21 M17 15 H18" stroke-linecap="round"/>
+          </svg>
+          Wallet
+        </button>
+        <button class="nav-item" onclick="showToast('Cards view coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="6" width="18" height="12" rx="2"/>
+            <path d="M3 10 H21" stroke-linecap="round"/>
+          </svg>
+          Card
+        </button>
+        <button class="nav-item" onclick="showToast('Investments coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 18 V12 M9 18 V8 M14 18 V14 M19 18 V6" stroke-linecap="round"/>
+          </svg>
+          Investment
+        </button>
+        <button class="nav-item" data-nav="transactions" onclick="navigate('transactions')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M7 7 H17 L14 4 M17 7 L14 10 M17 17 H7 L10 14 M7 17 L10 20" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Transaction
+        </button>
+        <button class="nav-item" onclick="showToast('You have 10 new notifications', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 9 A6 6 0 0 1 18 9 V13 L20 16 H4 L6 13 Z M10 19 A2 2 0 0 0 14 19" stroke-linejoin="round"/>
+          </svg>
+          Notification
+          <span class="badge">10</span>
+        </button>
+        <button class="nav-item" onclick="showToast('Savings coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="8" width="18" height="12" rx="2"/>
+            <path d="M8 8 V6 C8 4.9 8.9 4 10 4 H14 C15.1 4 16 4.9 16 6 V8" stroke-linecap="round"/>
+          </svg>
+          Saving
+        </button>
+        <button class="nav-item" onclick="showToast('Goals coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <circle cx="12" cy="12" r="5"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+          Goals
+          <span class="plus">+</span>
+        </button>
+        <button class="goal-item" onclick="showToast('Wedding goal: 65%', 'ok')">
+          <span class="name">Wedding</span>
+          <svg class="ring" viewBox="0 0 16 16">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="#e5e5e9" stroke-width="2"/>
+            <circle cx="8" cy="8" r="6" fill="none" stroke="#f29138" stroke-width="2"
+                    stroke-dasharray="24.5 37.7" transform="rotate(-90 8 8)" stroke-linecap="round"/>
+          </svg>
+          <span class="pct">65%</span>
+        </button>
+        <button class="goal-item" onclick="showToast('Education goal: 40%', 'ok')">
+          <span class="name">Education</span>
+          <svg class="ring" viewBox="0 0 16 16">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="#e5e5e9" stroke-width="2"/>
+            <circle cx="8" cy="8" r="6" fill="none" stroke="#f29138" stroke-width="2"
+                    stroke-dasharray="15.1 37.7" transform="rotate(-90 8 8)" stroke-linecap="round"/>
+          </svg>
+          <span class="pct">40%</span>
+        </button>
+        <button class="goal-item" onclick="showToast('Holiday goal: 87%', 'ok')">
+          <span class="name">Holiday</span>
+          <svg class="ring" viewBox="0 0 16 16">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="#e5e5e9" stroke-width="2"/>
+            <circle cx="8" cy="8" r="6" fill="none" stroke="#354da3" stroke-width="2"
+                    stroke-dasharray="32.8 37.7" transform="rotate(-90 8 8)" stroke-linecap="round"/>
+          </svg>
+          <span class="pct">87%</span>
+        </button>
+      </nav>
+
+      <div class="nav-label">Analytics</div>
+      <nav class="nav">
+        <button class="nav-item" onclick="showToast('Cash flow coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 12 C8 6, 16 18, 20 12" stroke-linecap="round"/>
+            <circle cx="4" cy="12" r="1.5" fill="currentColor"/>
+            <circle cx="20" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+          Cash flow
+        </button>
+        <button class="nav-item" onclick="showToast('Analytics coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3 V12 L18 16" stroke-linecap="round"/>
+          </svg>
+          Analytics
+        </button>
+        <button class="nav-item" onclick="showToast('Integrations coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="8" height="8" rx="1"/>
+            <rect x="13" y="3" width="8" height="8" rx="1"/>
+            <rect x="3" y="13" width="8" height="8" rx="1"/>
+            <rect x="13" y="13" width="8" height="8" rx="1"/>
+          </svg>
+          Integrations
+        </button>
+      </nav>
+
+      <div class="nav-label">Others</div>
+      <nav class="nav">
+        <button class="nav-item" onclick="showToast('Support coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 4 H11 L13 7 H20 V19 H4 Z" stroke-linejoin="round"/>
+          </svg>
+          Support
+        </button>
+        <button class="nav-item" onclick="showToast('Reports coming soon', 'warn')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8 V13 M12 16.5 V16.7" stroke-linecap="round"/>
+          </svg>
+          Report
+        </button>
+        <button class="nav-item" onclick="showToast('Help center opening…', 'ok')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.5 9 C9.5 7.5 10.6 6.5 12 6.5 C13.4 6.5 14.5 7.5 14.5 9 C14.5 10.5 12 10.8 12 13 M12 16.5 V16.7" stroke-linecap="round"/>
+          </svg>
+          Help
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-foot">
+      <button class="foot-item" onclick="showToast('Light mode active', 'ok')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2 V4 M12 20 V22 M4.22 4.22 L5.64 5.64 M18.36 18.36 L19.78 19.78 M2 12 H4 M20 12 H22 M4.22 19.78 L5.64 18.36 M18.36 5.64 L19.78 4.22" stroke-linecap="round"/>
+        </svg>
+        Theme
+        <span class="aside">Light mode ›</span>
+      </button>
+      <button class="foot-item" onclick="showToast('Language selector coming soon', 'warn')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12 H21 M12 3 C15 6.5 15 17.5 12 21 C9 17.5 9 6.5 12 3" />
+        </svg>
+        Language
+        <span class="aside">English ›</span>
+      </button>
+      <button class="foot-item" data-nav="settings" onclick="navigate('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1 V5 M12 19 V23 M4.22 4.22 L7.05 7.05 M16.95 16.95 L19.78 19.78 M1 12 H5 M19 12 H23 M4.22 19.78 L7.05 16.95 M16.95 7.05 L19.78 4.22" stroke-linecap="round"/>
+        </svg>
+        Settings
+      </button>
+      <button class="foot-item" onclick="showToast('Signed out', 'warn')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M10 4 H6 C4.9 4 4 4.9 4 6 V18 C4 19.1 4.9 20 6 20 H10 M16 8 L20 12 L16 16 M20 12 H10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN WRAP ============ -->
+  <div class="main-wrap">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title" id="topTitle">Dashboard</div>
+      <div class="topbar-right">
+        <button class="icon-btn" onclick="showToast('No pending invoices', 'ok')" title="Invoices">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 7 L5 20 L8 18 L11 20 L14 18 L17 20 L19 18 V7 Z M8 11 H16 M8 15 H13" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="icon-btn" data-nav="settings" onclick="navigate('settings')" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1 V5 M12 19 V23 M4.22 4.22 L7.05 7.05 M16.95 16.95 L19.78 19.78 M1 12 H5 M19 12 H23 M4.22 19.78 L7.05 16.95 M16.95 7.05 L19.78 4.22" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="topbar-user" onclick="navigate('settings')">
+          <div class="user-avatar">SF</div>
+          <div>
+            <div class="user-name">Sergei Frolov</div>
+            <div class="user-mail">sergei.frolov@flowlix.eu</div>
+          </div>
+          <div class="chev">⌄</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main scroll area -->
+    <main class="main">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page active" id="page-dashboard">
+
+        <div class="dash-grid">
+
+          <!-- ============ LEFT COLUMN ============ -->
+          <div class="dash-main">
+
+            <div class="greeting-block">
+              <h1 class="greeting" id="greetingText">Morning, <em>Sergei!</em></h1>
+              <div class="greeting-date" id="greetingDate">Thursday, 23 April 2026</div>
+            </div>
+
+            <!-- Balance / Volume hero -->
+            <div class="balance-card">
+              <div class="balance-head">
+                <div class="balance-lhs">
+                  <div class="balance-label">Total Volume</div>
+                  <div class="balance-value">$116,849<span class="decimals">.00</span></div>
+                  <div class="balance-delta">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M6 15 L12 9 L18 15" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    +$7,845.00 (12.09%) <span class="muted">vs last month</span>
+                  </div>
+                </div>
+                <div class="balance-actions">
+                  <button class="action-pill primary" onclick="showToast('Send flow opened', 'ok')">
+                    Send
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M7 17 L17 7 M10 7 H17 V14" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="action-pill" onclick="showToast('Receive flow opened', 'ok')">
+                    Receive
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 7 L7 17 M14 17 H7 V10" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <button class="action-pill" onclick="showToast('Top up flow opened', 'ok')">
+                    Top up
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 5 V19 M5 12 H19" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Dual-line chart -->
+              <div class="chart-wrap" id="chartWrap">
+                <svg class="chart-svg" id="chartSvg" viewBox="0 0 900 240" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#f29138" stop-opacity="0.15"/>
+                      <stop offset="1" stop-color="#f29138" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#2f8bd9" stop-opacity="0.1"/>
+                      <stop offset="1" stop-color="#2f8bd9" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Grid lines -->
+                  <g stroke="#ececec" stroke-width="1">
+                    <line x1="30" y1="30" x2="880" y2="30"/>
+                    <line x1="30" y1="80" x2="880" y2="80"/>
+                    <line x1="30" y1="130" x2="880" y2="130"/>
+                    <line x1="30" y1="180" x2="880" y2="180"/>
+                    <line x1="30" y1="225" x2="880" y2="225"/>
+                  </g>
+                  <!-- Y labels -->
+                  <g font-size="10" fill="#9a9ba1" font-family="Inter">
+                    <text x="4" y="34">$7.5K</text>
+                    <text x="4" y="84">$6K</text>
+                    <text x="4" y="134">$4.5K</text>
+                    <text x="4" y="184">$3K</text>
+                    <text x="4" y="228">$1.5K</text>
+                  </g>
+                  <!-- Income area + line (orange) -->
+                  <path id="incomeArea" fill="url(#incomeGrad)" d=""/>
+                  <path id="incomeLine" stroke="#f29138" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" d=""/>
+                  <!-- Expense area + line (blue) -->
+                  <path id="expenseArea" fill="url(#expenseGrad)" d=""/>
+                  <path id="expenseLine" stroke="#2f8bd9" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" d=""/>
+                  <!-- Hover vertical line -->
+                  <line id="hoverLine" x1="0" y1="25" x2="0" y2="225" stroke="#323337" stroke-width="1" stroke-dasharray="2 3" style="opacity:0; transition: opacity 0.15s;"/>
+                  <!-- Hover dots -->
+                  <circle id="hoverIncome" r="5" fill="#f29138" stroke="#fff" stroke-width="2" style="opacity: 0; transition: opacity 0.15s;"/>
+                  <circle id="hoverExpense" r="5" fill="#2f8bd9" stroke="#fff" stroke-width="2" style="opacity: 0; transition: opacity 0.15s;"/>
+                  <!-- Hover hit area -->
+                  <rect id="hoverHit" x="30" y="20" width="850" height="205" fill="transparent" style="cursor: crosshair"/>
+                </svg>
+                <div class="chart-tooltip" id="chartTooltip">
+                  <div class="tt-date" id="ttDate">20 September 2025</div>
+                  <div class="tt-row">
+                    <div class="bar" style="background:#f29138"></div>
+                    <div class="k">Income</div>
+                    <div class="v" id="ttIncome">$4,293.00</div>
+                  </div>
+                  <div class="tt-row">
+                    <div class="bar" style="background:#2f8bd9"></div>
+                    <div class="k">Expense</div>
+                    <div class="v" id="ttExpense">$2,891.00</div>
+                  </div>
+                </div>
+                <div class="chart-x-axis" id="xAxis">
+                  <span onclick="toastMonth(0)">Jan</span>
+                  <span onclick="toastMonth(1)">Feb</span>
+                  <span onclick="toastMonth(2)">Mar</span>
+                  <span onclick="toastMonth(3)">Apr</span>
+                  <span onclick="toastMonth(4)">May</span>
+                  <span onclick="toastMonth(5)">Jun</span>
+                  <span onclick="toastMonth(6)">Jul</span>
+                  <span onclick="toastMonth(7)">Aug</span>
+                  <span class="active" onclick="toastMonth(8)">Sep</span>
+                  <span onclick="toastMonth(9)">Oct</span>
+                  <span onclick="toastMonth(10)">Nov</span>
+                  <span onclick="toastMonth(11)">Dec</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Income / Expense split -->
+            <div class="ie-split">
+              <div class="ie-card" onclick="filterAndNavigate('ok')">
+                <div class="ie-card-head">
+                  <div class="ie-card-meta">
+                    <div class="ie-icon up">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M12 19 V5 M6 11 L12 5 L18 11" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                    <div class="ie-label">Income</div>
+                  </div>
+                  <div class="ie-delta up">
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M6 15 L12 9 L18 15" stroke-linecap="round"/>
+                    </svg>
+                    +12.73%
+                  </div>
+                </div>
+                <div class="ie-value">9,834<span class="decimals">.00</span></div>
+                <div class="ie-subtext">You made an extra <strong>$1,245.00</strong> this month</div>
+              </div>
+
+              <div class="ie-card" onclick="filterAndNavigate('err')">
+                <div class="ie-card-head">
+                  <div class="ie-card-meta">
+                    <div class="ie-icon down">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M12 5 V19 M6 13 L12 19 L18 13" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </div>
+                    <div class="ie-label">Expense</div>
+                  </div>
+                  <div class="ie-delta down">
+                    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <path d="M6 9 L12 15 L18 9" stroke-linecap="round"/>
+                    </svg>
+                    -3.19%
+                  </div>
+                </div>
+                <div class="ie-value">1,371<span class="decimals">.00</span></div>
+                <div class="ie-subtext">You saved <strong class="down">$891.00</strong> this month</div>
+              </div>
+            </div>
+
+            <!-- Activity table -->
+            <div class="activity-panel">
+              <div class="activity-head">
+                <div class="activity-title-wrap">
+                  <div class="activity-title">Recent activity</div>
+                  <div class="activity-count"><span id="txCount">14</span> of 247</div>
+                </div>
+                <div class="activity-actions">
+                  <div class="search-tiny">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3" stroke-linecap="round"/></svg>
+                    <input id="txSearch" placeholder="Search transactions" oninput="filterTxns()">
+                  </div>
+                  <button class="tbl-btn" onclick="cycleFilter()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M4 5 H20 M7 12 H17 M10 19 H14" stroke-linecap="round"/>
+                    </svg>
+                    <span id="filterLabel">Filter</span>
+                  </button>
+                  <button class="tbl-btn" onclick="showToast('Exporting CSV…', 'ok')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 3 V15 M7 10 L12 15 L17 10 M5 20 H19" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Download CSV
+                  </button>
+                </div>
+              </div>
+
+              <table class="activity-table">
+                <thead>
+                  <tr>
+                    <th class="sortable" data-sort="name" onclick="sortBy('name')">Payment <span class="arrow">↕</span></th>
+                    <th class="sortable" data-sort="time" onclick="sortBy('time')">Date &amp; time <span class="arrow">↕</span></th>
+                    <th>Method</th>
+                    <th>Type</th>
+                    <th class="sortable" data-sort="status" onclick="sortBy('status')">Status <span class="arrow">↕</span></th>
+                    <th class="num sortable sorted" data-sort="amount" onclick="sortBy('amount')">Amount <span class="arrow">↓</span></th>
+                  </tr>
+                </thead>
+                <tbody id="txTbody"></tbody>
+              </table>
+
+              <div class="pagination">
+                <div>Showing <span id="pageFrom">1</span>–<span id="pageTo">14</span> of 247</div>
+                <div class="pager">
+                  <button onclick="setPage(currentPage - 1)">‹</button>
+                  <button class="active" onclick="setPage(1)">1</button>
+                  <button onclick="setPage(2)">2</button>
+                  <button onclick="setPage(3)">3</button>
+                  <button disabled>…</button>
+                  <button onclick="setPage(18)">18</button>
+                  <button onclick="setPage(currentPage + 1)">›</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ============ RIGHT RAIL ============ -->
+          <div class="dash-rail">
+
+            <!-- Card stack -->
+            <div class="card-panel">
+              <div class="panel-head">
+                <div class="panel-title">Cards on file</div>
+                <a class="panel-link" onclick="showToast('Viewing all cards', 'ok')">See more <span>›</span></a>
+              </div>
+              <div class="card-list">
+                <div class="card-row" onclick="showToast('VISA 9213 selected', 'ok')">
+                  <div class="card-swatch magenta"></div>
+                  <div class="card-info">
+                    <div class="card-number">•••• •••• •••• 9213</div>
+                    <div class="card-expires">06/28</div>
+                  </div>
+                  <div class="card-amount">$102,489<span class="decimals">.00</span></div>
+                </div>
+                <div class="card-row" onclick="showToast('VISA 4521 selected', 'ok')">
+                  <div class="card-swatch blue"></div>
+                  <div class="card-info">
+                    <div class="card-number">•••• •••• •••• 4521</div>
+                    <div class="card-expires">04/29</div>
+                  </div>
+                  <div class="card-amount">$10,238<span class="decimals">.00</span></div>
+                </div>
+                <div class="card-row" onclick="showToast('MC 0002 selected', 'ok')">
+                  <div class="card-swatch red"></div>
+                  <div class="card-info">
+                    <div class="card-number">•••• •••• •••• 0002</div>
+                    <div class="card-expires">02/30</div>
+                  </div>
+                  <div class="card-amount">$4,122<span class="decimals">.00</span></div>
+                </div>
+              </div>
+              <button class="add-card-btn" onclick="showToast('Card creation flow opened', 'ok')">
+                <span>+</span> Create new card
+              </button>
+            </div>
+
+            <!-- Savings / volume breakdown -->
+            <div class="savings-panel">
+              <div>
+                <div class="savings-label">Total volume breakdown</div>
+                <div class="savings-value" style="margin-top: 4px;">$82,819<span class="decimals">.00</span></div>
+              </div>
+
+              <div class="stacked-bar" id="stackedBar">
+                <div class="seg" style="flex:46; background:#fcd9a3" data-cat="Card payments" data-pct="46"></div>
+                <div class="seg" style="flex:22; background:#c7cdf0" data-cat="Bank transfers" data-pct="22"></div>
+                <div class="seg" style="flex:12; background:#e0d0f2" data-cat="Subscriptions" data-pct="12"></div>
+                <div class="seg" style="flex:11; background:#f2d0dd" data-cat="Recurring" data-pct="11"></div>
+                <div class="seg" style="flex:9;  background:#d0e9d4" data-cat="One-off" data-pct="9"></div>
+                <div class="seg" style="flex:4;  background:#323337" data-cat="Other" data-pct="4"></div>
+              </div>
+
+              <div class="stacked-legend">
+                <div class="legend-chip" onclick="showToast('Card payments · 46%', 'ok')">
+                  <span class="dot" style="background:#fcd9a3"></span>
+                  Card payments <span class="pct">46%</span>
+                </div>
+                <div class="legend-chip" onclick="showToast('Bank transfers · 22%', 'ok')">
+                  <span class="dot" style="background:#c7cdf0"></span>
+                  Bank transfers <span class="pct">22%</span>
+                </div>
+                <div class="legend-chip" onclick="showToast('Subscriptions · 12%', 'ok')">
+                  <span class="dot" style="background:#e0d0f2"></span>
+                  Subscriptions <span class="pct">12%</span>
+                </div>
+                <div class="legend-chip" onclick="showToast('Recurring · 11%', 'ok')">
+                  <span class="dot" style="background:#f2d0dd"></span>
+                  Recurring <span class="pct">11%</span>
+                </div>
+                <div class="legend-chip" onclick="showToast('One-off · 9%', 'ok')">
+                  <span class="dot" style="background:#d0e9d4"></span>
+                  One-off <span class="pct">9%</span>
+                </div>
+                <div class="legend-chip" onclick="showToast('Other · 4%', 'ok')">
+                  <span class="dot" style="background:#323337"></span>
+                  Other <span class="pct">4%</span>
+                </div>
+              </div>
+
+              <div class="savings-footer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12 L10 17 L20 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Great job! Your volume has increased by <strong>+20%</strong> from last month.
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TRANSACTIONS PAGE ============ -->
+      <section class="page" id="page-transactions">
+
+        <div class="page-header">
+          <div class="title-row">
+            <div>
+              <h1 class="page-title-big">All <em>transactions</em></h1>
+              <div class="page-subtitle">247 transactions in the last 30 days · sandbox mode</div>
+            </div>
+            <div class="activity-actions">
+              <button class="ghost-btn" onclick="showToast('Exporting CSV…', 'ok')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3 V15 M7 10 L12 15 L17 10 M5 20 H19" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Export CSV
+              </button>
+              <button class="primary-btn" onclick="showToast('Payment link created', 'ok')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5 V19 M5 12 H19" stroke-linecap="round"/></svg>
+                New payment
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="activity-panel">
+          <div class="activity-head">
+            <div class="activity-title-wrap">
+              <div class="filter-tabs" id="filterPills">
+                <button class="filter-tab active" data-filter="all" onclick="setFilter('all')">
+                  <span class="dot" style="background:#354da3"></span>
+                  All <span class="n">247</span>
+                </button>
+                <button class="filter-tab" data-filter="ok" onclick="setFilter('ok')">
+                  <span class="dot" style="background:var(--ok-fg)"></span>
+                  Succeeded <span class="n">189</span>
+                </button>
+                <button class="filter-tab" data-filter="err" onclick="setFilter('err')">
+                  <span class="dot" style="background:var(--err-fg)"></span>
+                  Failed <span class="n">53</span>
+                </button>
+                <button class="filter-tab" data-filter="warn" onclick="setFilter('warn')">
+                  <span class="dot" style="background:var(--warn-fg)"></span>
+                  Pending <span class="n">5</span>
+                </button>
+              </div>
+            </div>
+            <div class="activity-actions">
+              <div class="search-tiny">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3" stroke-linecap="round"/></svg>
+                <input id="txSearchFull" placeholder="Search by ID, email, last 4…" oninput="filterTxnsFull()">
+              </div>
+            </div>
+          </div>
+
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name-full" onclick="sortByFull('name')">Payment <span class="arrow">↕</span></th>
+                <th class="sortable" data-sort="time-full" onclick="sortByFull('time')">Date &amp; time <span class="arrow">↕</span></th>
+                <th>Method</th>
+                <th>Type</th>
+                <th class="sortable" data-sort="status-full" onclick="sortByFull('status')">Status <span class="arrow">↕</span></th>
+                <th class="num sortable sorted" data-sort="amount-full" onclick="sortByFull('amount')">Amount <span class="arrow">↓</span></th>
+              </tr>
+            </thead>
+            <tbody id="txTbodyFull"></tbody>
+          </table>
+
+          <div class="pagination">
+            <div>Showing <span id="pageFromFull">1</span>–<span id="pageToFull">14</span> of 247</div>
+            <div class="pager">
+              <button onclick="setPageFull(currentPageFull - 1)">‹</button>
+              <button class="active" onclick="setPageFull(1)">1</button>
+              <button onclick="setPageFull(2)">2</button>
+              <button onclick="setPageFull(3)">3</button>
+              <button disabled>…</button>
+              <button onclick="setPageFull(18)">18</button>
+              <button onclick="setPageFull(currentPageFull + 1)">›</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============ SETTINGS PAGE ============ -->
+      <section class="page" id="page-settings">
+
+        <div class="page-header">
+          <h1 class="page-title-big"><em>Settings</em></h1>
+          <div class="page-subtitle">Manage your merchant profile, security, team and preferences</div>
+        </div>
+
+        <div class="settings-layout">
+
+          <div class="settings-tabs" id="settingsTabs">
+            <button class="s-tab active" data-tab="profile" onclick="setSettingsTab('profile')">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20 C4 15.58 7.58 13 12 13 C16.42 13 20 15.58 20 20"/>
+              </svg>
+              Profile
+            </button>
+            <button class="s-tab" data-tab="security" onclick="setSettingsTab('security')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2 L4 6 V13 C4 17 7 20.5 12 22 C17 20.5 20 17 20 13 V6 Z" stroke-linejoin="round"/>
+              </svg>
+              Security
+            </button>
+            <button class="s-tab" data-tab="team" onclick="setSettingsTab('team')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="9" cy="9" r="3"/>
+                <circle cx="17" cy="10" r="2.5"/>
+                <path d="M3 19 C3 16 5.5 14 9 14 C12.5 14 15 16 15 19 M14 19 C14.5 17 16 15.5 17 15.5 C19.5 15.5 21 17 21 19" stroke-linecap="round"/>
+              </svg>
+              Team
+            </button>
+            <button class="s-tab" data-tab="notifications" onclick="setSettingsTab('notifications')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M6 8 A6 6 0 0 1 18 8 V12 L20 15 H4 L6 12 Z M10 18 A2 2 0 0 0 14 18" stroke-linejoin="round"/>
+              </svg>
+              Notifications
+            </button>
+            <button class="s-tab" data-tab="developer" onclick="setSettingsTab('developer')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9 8 L5 12 L9 16 M15 8 L19 12 L15 16" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Developer
+            </button>
+          </div>
+
+          <div class="settings-content">
+
+            <!-- PROFILE TAB -->
+            <div class="settings-tab-content" id="tab-profile">
+              <div class="settings-section">
+                <div class="settings-section-title">Merchant details</div>
+                <div class="settings-section-desc">Public information used on receipts and payment pages</div>
+                <div class="settings-grid">
+                  <div class="field">
+                    <div class="field-label">Merchant name</div>
+                    <input class="input-field" value="Marktplatz 24" onchange="showToast('Name updated', 'ok')">
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Status</div>
+                    <div><span class="status-pill ok">Sandbox active</span></div>
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Merchant ID</div>
+                    <div class="field-value-ro">
+                      <span>660e8400-e29b-41d4-a716-446655440000</span>
+                      <button class="copy-btn" onclick="copyText('660e8400-e29b-41d4-a716-446655440000')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15 V5 C5 3.9 5.9 3 7 3 H15"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Contact email</div>
+                    <input class="input-field" value="sergei.frolov@flowlix.eu" onchange="showToast('Contact email updated', 'ok')">
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Website</div>
+                    <input class="input-field" value="https://marktplatz24.test" onchange="showToast('Website updated', 'ok')">
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Created</div>
+                    <div class="field-value-ro"><span>11 April 2026</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <div class="settings-section-title">Default currency &amp; locale</div>
+                <div class="settings-section-desc">Used when a payment doesn't specify one</div>
+                <div class="settings-grid">
+                  <div class="field">
+                    <div class="field-label">Default currency</div>
+                    <input class="input-field" value="EUR · Euro" onchange="showToast('Currency updated', 'ok')">
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Timezone</div>
+                    <input class="input-field" value="Europe/Berlin" onchange="showToast('Timezone updated', 'ok')">
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Country</div>
+                    <input class="input-field" value="Germany" onchange="showToast('Country updated', 'ok')">
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Language</div>
+                    <input class="input-field" value="English (US)" onchange="showToast('Language updated', 'ok')">
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px;">
+                <button class="primary-btn" onclick="showToast('Changes saved', 'ok')">Save changes</button>
+                <button class="ghost-btn" onclick="showToast('Changes reverted', 'warn')">Revert</button>
+              </div>
+            </div>
+
+            <!-- SECURITY TAB -->
+            <div class="settings-tab-content" id="tab-security" style="display: none;">
+              <div class="settings-section">
+                <div class="settings-section-title">Authentication</div>
+                <div class="settings-section-desc">Protect your account with additional verification layers</div>
+                <div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">Two-factor authentication</div>
+                      <div class="toggle-row-desc">Require a verification code in addition to your password</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" checked onchange="showToast(this.checked ? '2FA enabled' : '2FA disabled', this.checked ? 'ok' : 'warn')">
+                      <span class="track"></span><span class="thumb"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">Passwordless login</div>
+                      <div class="toggle-row-desc">Send a magic link to your email instead of using a password</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" onchange="showToast(this.checked ? 'Passwordless enabled' : 'Passwordless disabled', this.checked ? 'ok' : 'warn')">
+                      <span class="track"></span><span class="thumb"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">Require SSO for team</div>
+                      <div class="toggle-row-desc">Force single sign-on for all team members</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" onchange="showToast(this.checked ? 'SSO enforced' : 'SSO optional', this.checked ? 'ok' : 'warn')">
+                      <span class="track"></span><span class="thumb"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <div class="settings-section-title">Active sessions</div>
+                <div class="settings-section-desc">Devices currently signed into your account</div>
+                <div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">MacBook Pro · Berlin, DE</div>
+                      <div class="toggle-row-desc">Chrome 128 · Current session · Last active just now</div>
+                    </div>
+                    <button class="ghost-btn" disabled>Current</button>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">iPhone 15 · Berlin, DE</div>
+                      <div class="toggle-row-desc">Safari mobile · Last active 3 hours ago</div>
+                    </div>
+                    <button class="ghost-btn" onclick="showToast('Session revoked', 'warn'); this.parentElement.style.opacity='0.4'; this.disabled=true; this.textContent='Revoked';">Revoke</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TEAM TAB -->
+            <div class="settings-tab-content" id="tab-team" style="display: none;">
+              <div class="settings-section">
+                <div style="display:flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; gap: 16px;">
+                  <div>
+                    <div class="settings-section-title">Team members</div>
+                    <div class="settings-section-desc">Invite people to collaborate on your merchant account</div>
+                  </div>
+                  <button class="primary-btn" onclick="showToast('Invite sent', 'ok')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5 V19 M5 12 H19" stroke-linecap="round"/></svg>
+                    Invite member
+                  </button>
+                </div>
+                <div>
+                  <div class="toggle-row" style="align-items: center;">
+                    <div style="display:flex; gap: 12px; align-items: center;">
+                      <div style="width: 36px; height: 36px; background: var(--primary-base); color: white; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 12px;">SF</div>
+                      <div>
+                        <div class="toggle-row-title">Sergei Frolov <span style="font-weight: 400; color: var(--ink-300); font-size: 12px;">(you)</span></div>
+                        <div class="toggle-row-desc">sergei.frolov@flowlix.eu · Owner</div>
+                      </div>
+                    </div>
+                    <span class="status-pill ok">Owner</span>
+                  </div>
+                  <div class="toggle-row" style="align-items: center;">
+                    <div style="display:flex; gap: 12px; align-items: center;">
+                      <div style="width: 36px; height: 36px; background: #b7791f; color: white; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 12px;">AK</div>
+                      <div>
+                        <div class="toggle-row-title">Anna Kowalski</div>
+                        <div class="toggle-row-desc">anna.k@flowlix.eu · Admin</div>
+                      </div>
+                    </div>
+                    <button class="ghost-btn" onclick="showToast('Member removed', 'warn'); this.parentElement.style.opacity='0.4'; this.disabled=true;">Remove</button>
+                  </div>
+                  <div class="toggle-row" style="align-items: center;">
+                    <div style="display:flex; gap: 12px; align-items: center;">
+                      <div style="width: 36px; height: 36px; background: var(--ok-fg); color: white; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 12px;">TM</div>
+                      <div>
+                        <div class="toggle-row-title">Tomas Müller</div>
+                        <div class="toggle-row-desc">tomas@flowlix.eu · Viewer · Invite pending</div>
+                      </div>
+                    </div>
+                    <button class="ghost-btn" onclick="showToast('Invite resent', 'ok')">Resend</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- NOTIFICATIONS TAB -->
+            <div class="settings-tab-content" id="tab-notifications" style="display: none;">
+              <div class="settings-section">
+                <div class="settings-section-title">Email notifications</div>
+                <div class="settings-section-desc">Choose what we email you about</div>
+                <div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">Successful payments</div>
+                      <div class="toggle-row-desc">Get notified when a payment succeeds</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" checked onchange="showToast('Preference saved', 'ok')">
+                      <span class="track"></span><span class="thumb"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">Failed payments</div>
+                      <div class="toggle-row-desc">Get notified when a payment fails</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" checked onchange="showToast('Preference saved', 'ok')">
+                      <span class="track"></span><span class="thumb"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">Weekly summary</div>
+                      <div class="toggle-row-desc">Volume and conversion metrics every Monday morning</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" checked onchange="showToast('Preference saved', 'ok')">
+                      <span class="track"></span><span class="thumb"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">Disputes &amp; chargebacks</div>
+                      <div class="toggle-row-desc">Critical notifications about disputed payments</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" checked onchange="showToast('Preference saved', 'ok')">
+                      <span class="track"></span><span class="thumb"></span>
+                    </label>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-row-title">Product updates</div>
+                      <div class="toggle-row-desc">Occasional emails about new features and improvements</div>
+                    </div>
+                    <label class="toggle">
+                      <input type="checkbox" onchange="showToast('Preference saved', 'ok')">
+                      <span class="track"></span><span class="thumb"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DEVELOPER TAB -->
+            <div class="settings-tab-content" id="tab-developer" style="display: none;">
+              <div class="settings-section">
+                <div style="display:flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; gap: 16px;">
+                  <div>
+                    <div class="settings-section-title">API keys</div>
+                    <div class="settings-section-desc">Use these to authenticate API requests</div>
+                  </div>
+                  <button class="ghost-btn" onclick="showToast('New test key generated', 'ok')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5 V19 M5 12 H19" stroke-linecap="round"/></svg>
+                    Generate
+                  </button>
+                </div>
+                <div class="settings-grid">
+                  <div class="field">
+                    <div class="field-label">Test key</div>
+                    <div class="field-value-ro">
+                      <span style="font-family: monospace; font-size: 12px;">sk_test_••••••••••••4e9f</span>
+                      <button class="copy-btn" onclick="copyText('sk_test_xxxxxxxxxxxx4e9f')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15 V5 C5 3.9 5.9 3 7 3 H15"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="field-label">Live key</div>
+                    <div class="field-value-ro" style="color: var(--ink-300);"><span>Not available yet — complete KYB</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-section">
+                <div class="settings-section-title">Webhooks</div>
+                <div class="settings-section-desc">Receive real-time events from Flowlix</div>
+                <div>
+                  <div class="toggle-row" style="align-items: center;">
+                    <div>
+                      <div class="toggle-row-title">https://marktplatz24.test/webhooks/flowlix</div>
+                      <div class="toggle-row-desc">payment.succeeded, payment.failed, refund.created · Last delivery 2h ago</div>
+                    </div>
+                    <button class="ghost-btn" onclick="showToast('Webhook tested', 'ok')">Test</button>
+                  </div>
+                  <div class="toggle-row" style="align-items: center;">
+                    <div>
+                      <div class="toggle-row-title">+ Add webhook endpoint</div>
+                      <div class="toggle-row-desc">Register a URL to receive events</div>
+                    </div>
+                    <button class="ghost-btn" onclick="showToast('Endpoint form opened', 'ok')">Add</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-header">
+    <div>
+      <div class="drawer-title">Payment detail</div>
+      <div class="drawer-sub" id="drawerTxId">—</div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6 L18 18 M18 6 L6 18" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button class="ghost-btn" onclick="copyText(currentTxn ? currentTxn.id : '')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15 V5 C5 3.9 5.9 3 7 3 H15"/></svg>
+      Copy ID
+    </button>
+    <button class="danger-btn" onclick="issueRefund()" id="refundBtn">Issue refund</button>
+  </div>
+</aside>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12 L10 17 L20 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="toastMsg">Saved</span>
+</div>
+
+<script>
+  // ============ DATA ============
+  const TXNS = [
+    { id: '2189f3ac-5114-46d5-a74e-432a12250d9e', name: 'Figma Pro', icon: 'figma-alt', iconLetter: 'F', amount: -120.00, currency: '$', status: 'warn', method: 'Visa **** 8271', type: 'Send', dateTime: 'Nov 20, 08:91 AM', time: '2h ago', timestamp: Date.now() - 2*3600000, email: 'sergei.frolov@flowlix.eu', desc: 'Figma Pro annual subscription' },
+    { id: '2974ea31-7bcf-42ac-8b99-c79f12a65e21', name: 'Youtube', icon: 'youtube', iconLetter: '▶', amount: -120.00, currency: '$', status: 'warn', method: 'Jago **** 8102', type: 'Send', dateTime: 'Nov 20, 08:91 AM', time: '2d ago', timestamp: Date.now() - 2*86400000, email: 'billing@youtube.com', desc: 'YouTube Premium family' },
+    { id: '8acf1744-4998-4a93-b0a1-99b0a1fcbbcd', name: 'Coffee', icon: 'coffee', iconLetter: '☕', amount: -120.00, currency: '$', status: 'ok', method: 'Seabank **** 1289', type: 'Send', dateTime: 'Nov 20, 08:91 AM', time: '3d ago', timestamp: Date.now() - 3*86400000, email: 'merchant@coffee.test', desc: 'Morning coffee order' },
+    { id: '61edde7a-db65-c2a4-9845-ab65c2e29b41', name: 'Food', icon: 'food', iconLetter: '🍴', amount: -120.00, currency: '$', status: 'ok', method: 'Mandiri **** 0783', type: 'Send', dateTime: 'Nov 20, 08:91 AM', time: '5d ago', timestamp: Date.now() - 5*86400000, email: 'billing@food.test', desc: 'Lunch delivery' },
+    { id: '63b2d09c-412a-4a93-8b88-c79f12a65e21', name: 'Kusina Mewing', icon: 'person', iconLetter: 'K', amount: 120.00, currency: '$', status: 'err', method: 'Jago **** 8102', type: 'Receive', dateTime: 'Nov 20, 08:91 AM', time: '5d ago', timestamp: Date.now() - 5*86400000, email: 'kusina@mewing.test', desc: 'Receipt from Kusina' },
+    { id: 'ceaca215-207d-4c99-8b77-4c65d88f9921', name: 'Gojek', icon: 'gojek', iconLetter: 'G', amount: -120.00, currency: '$', status: 'ok', method: 'Visa **** 8271', type: 'Send', dateTime: 'Nov 20, 08:91 AM', time: '5d ago', timestamp: Date.now() - 5*86400000, email: 'billing@gojek.test', desc: 'Ride to airport' },
+    { id: 'dc3455f1-c96a-4783-a1bf-c96a88d51121', name: 'Spotify', icon: 'spotify', iconLetter: 'S', amount: -9.99, currency: '$', status: 'ok', method: 'Visa **** 8271', type: 'Send', dateTime: 'Nov 19, 14:22 PM', time: '5d ago', timestamp: Date.now() - 5.5*86400000, email: 'billing@spotify.com', desc: 'Spotify Premium' },
+    { id: '749d0261-49da-4c91-b88a-c96a88d51121', name: 'Stripe Inc', icon: 'stripe', iconLetter: 'S', amount: 450.00, currency: '$', status: 'ok', method: 'Mandiri **** 0783', type: 'Receive', dateTime: 'Nov 19, 09:12 AM', time: '5d ago', timestamp: Date.now() - 5.8*86400000, email: 'billing@stripe.test', desc: 'Invoice payment' },
+    { id: 'd0b7721d-e31f-4912-b88b-c79f12a65e21', name: 'Apple', icon: 'apple', iconLetter: 'A', amount: -29.99, currency: '$', status: 'ok', method: 'MC **** 0002', type: 'Send', dateTime: 'Nov 18, 21:41 PM', time: '6d ago', timestamp: Date.now() - 6*86400000, email: 'billing@apple.test', desc: 'iCloud storage' },
+    { id: 'cb898fe3-84a3-c2a4-9845-ab65c2e29b41', name: 'Figma Pro', icon: 'figma-alt', iconLetter: 'F', amount: -24.00, currency: '$', status: 'err', method: 'Visa **** 1111', type: 'Send', dateTime: 'Nov 18, 11:03 AM', time: '6d ago', timestamp: Date.now() - 6.5*86400000, email: 'billing@figma.com', desc: 'Seat invoice' },
+    { id: 'd0f216b2-329a-8fab-b0a1-99b0a1fcbbcd', name: 'Youtube', icon: 'youtube', iconLetter: '▶', amount: -23.99, currency: '$', status: 'err', method: 'MC **** 0002', type: 'Send', dateTime: 'Nov 17, 17:55 PM', time: '7d ago', timestamp: Date.now() - 7*86400000, email: 'billing@youtube.com', desc: 'YouTube Premium' },
+    { id: '23311502-ea1a-c2a4-9845-ab65c2e29b41', name: 'Coffee', icon: 'coffee', iconLetter: '☕', amount: -8.50, currency: '$', status: 'ok', method: 'Visa **** 8271', type: 'Send', dateTime: 'Nov 17, 08:15 AM', time: '7d ago', timestamp: Date.now() - 7.2*86400000, email: 'merchant@coffee.test', desc: 'Morning coffee' },
+    { id: 'b9a8ed7c-77ef-4d91-b88a-c96a88d51121', name: 'Gojek', icon: 'gojek', iconLetter: 'G', amount: -42.30, currency: '$', status: 'err', method: 'Visa **** 8271', type: 'Send', dateTime: 'Nov 16, 19:20 PM', time: '8d ago', timestamp: Date.now() - 8*86400000, email: 'billing@gojek.test', desc: 'Ride fare' },
+    { id: 'd90c71a4-bcbf-4a93-b88a-c96a88d51121', name: 'Stripe Inc', icon: 'stripe', iconLetter: 'S', amount: 2400.00, currency: '$', status: 'ok', method: 'Mandiri **** 0783', type: 'Receive', dateTime: 'Nov 16, 12:30 PM', time: '8d ago', timestamp: Date.now() - 8.3*86400000, email: 'billing@stripe.test', desc: 'Monthly payout' },
+  ];
+
+  // Chart data: 90 daily points for Income (orange, ~$4.5K avg) and Expense (blue, ~$2.7K avg)
+  const DAYS = 90;
+  function mkSeries(center, volatility, seed) {
+    const out = [];
+    let v = center;
+    let s = seed;
+    for (let i = 0; i < DAYS; i++) {
+      // simple deterministic pseudo-random
+      s = (s * 9301 + 49297) % 233280;
+      const rnd = s / 233280;
+      v = v + (rnd - 0.5) * volatility;
+      v = Math.max(center - volatility * 3, Math.min(center + volatility * 3, v));
+      out.push(Math.round(v));
+    }
+    return out;
+  }
+  const incomeData = mkSeries(4500, 500, 12345);
+  const expenseData = mkSeries(2750, 400, 67890);
+
+  let currentFilter = 'all';
+  let currentSort = { field: 'time', dir: 'desc' };
+  let currentSearch = '';
+  let currentPage = 1;
+  // separate state for full page
+  let currentFilterFull = 'all';
+  let currentSortFull = { field: 'amount', dir: 'desc' };
+  let currentSearchFull = '';
+  let currentPageFull = 1;
+  let currentTxn = null;
+
+  // ============ NAV ============
+  function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('[data-nav]').forEach(n => {
+      n.classList.toggle('active', n.dataset.nav === page);
+    });
+    const titles = { dashboard: 'Dashboard', transactions: 'Transactions', settings: 'Settings' };
+    document.getElementById('topTitle').textContent = titles[page] || 'Dashboard';
+    if (page === 'transactions') renderTableFull();
+    document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function filterAndNavigate(filter) {
+    navigate('transactions');
+    setTimeout(() => setFilter(filter), 100);
+  }
+
+  function focusSearch() {
+    navigate('transactions');
+    setTimeout(() => document.getElementById('txSearchFull').focus(), 250);
+  }
+
+  // ============ CHART ============
+  const chartCfg = {
+    padX: 30,
+    padTop: 20,
+    padBottom: 15,
+    width: 900,
+    height: 240,
+    min: 1500,
+    max: 7500,
+  };
+  function ySvg(value) {
+    const innerH = chartCfg.height - chartCfg.padTop - chartCfg.padBottom;
+    const ratio = (value - chartCfg.min) / (chartCfg.max - chartCfg.min);
+    return chartCfg.height - chartCfg.padBottom - ratio * innerH;
+  }
+  function xSvg(i) {
+    const innerW = chartCfg.width - chartCfg.padX * 2 - 20;
+    return chartCfg.padX + (i / (DAYS - 1)) * innerW;
+  }
+  function pathFromData(data) {
+    return data.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xSvg(i).toFixed(1)} ${ySvg(v).toFixed(1)}`).join(' ');
+  }
+  function areaFromData(data) {
+    const line = pathFromData(data);
+    const startX = xSvg(0);
+    const endX = xSvg(DAYS - 1);
+    const bottomY = chartCfg.height - chartCfg.padBottom;
+    return `${line} L ${endX.toFixed(1)} ${bottomY} L ${startX.toFixed(1)} ${bottomY} Z`;
+  }
+  function drawChart() {
+    document.getElementById('incomeLine').setAttribute('d', pathFromData(incomeData));
+    document.getElementById('incomeArea').setAttribute('d', areaFromData(incomeData));
+    document.getElementById('expenseLine').setAttribute('d', pathFromData(expenseData));
+    document.getElementById('expenseArea').setAttribute('d', areaFromData(expenseData));
+  }
+
+  function setupChartHover() {
+    const svg = document.getElementById('chartSvg');
+    const hit = document.getElementById('hoverHit');
+    const hoverLine = document.getElementById('hoverLine');
+    const hoverIncome = document.getElementById('hoverIncome');
+    const hoverExpense = document.getElementById('hoverExpense');
+    const tooltip = document.getElementById('chartTooltip');
+    const wrap = document.getElementById('chartWrap');
+
+    function onMove(e) {
+      const rect = svg.getBoundingClientRect();
+      const xRatio = (e.clientX - rect.left) / rect.width;
+      // map to SVG coord
+      const svgX = xRatio * chartCfg.width;
+      // find nearest data index
+      const i = Math.max(0, Math.min(DAYS - 1, Math.round(((svgX - chartCfg.padX) / (chartCfg.width - chartCfg.padX * 2 - 20)) * (DAYS - 1))));
+      const dx = xSvg(i);
+      const iy = ySvg(incomeData[i]);
+      const ey = ySvg(expenseData[i]);
+
+      hoverLine.setAttribute('x1', dx);
+      hoverLine.setAttribute('x2', dx);
+      hoverLine.style.opacity = 1;
+      hoverIncome.setAttribute('cx', dx);
+      hoverIncome.setAttribute('cy', iy);
+      hoverIncome.style.opacity = 1;
+      hoverExpense.setAttribute('cx', dx);
+      hoverExpense.setAttribute('cy', ey);
+      hoverExpense.style.opacity = 1;
+
+      // Tooltip position in DOM
+      const ratioX = dx / chartCfg.width;
+      const wrapRect = wrap.getBoundingClientRect();
+      const tooltipX = ratioX * wrapRect.width;
+      const tooltipY = Math.min(iy, ey) / chartCfg.height * (wrapRect.height - 30);
+      tooltip.style.left = Math.max(10, Math.min(wrapRect.width - 200, tooltipX - 90)) + 'px';
+      tooltip.style.top = Math.max(10, tooltipY - 60) + 'px';
+      tooltip.classList.add('visible');
+
+      // Fill content
+      const date = new Date(2025, 8, 1);
+      date.setDate(date.getDate() + (i - (DAYS - 30)));
+      document.getElementById('ttDate').textContent = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('ttIncome').textContent = '$' + incomeData[i].toLocaleString('en-US') + '.00';
+      document.getElementById('ttExpense').textContent = '$' + expenseData[i].toLocaleString('en-US') + '.00';
+    }
+
+    function onLeave() {
+      hoverLine.style.opacity = 0;
+      hoverIncome.style.opacity = 0;
+      hoverExpense.style.opacity = 0;
+      tooltip.classList.remove('visible');
+    }
+
+    hit.addEventListener('mousemove', onMove);
+    hit.addEventListener('mouseleave', onLeave);
+  }
+
+  function toastMonth(i) {
+    const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    document.querySelectorAll('#xAxis span').forEach((el, idx) => el.classList.toggle('active', idx === i));
+    showToast('Viewing ' + names[i] + ' 2025', 'ok');
+  }
+
+  // ============ TABLE (dashboard compact) ============
+  function getFilteredTxns() {
+    return TXNS.filter(t => {
+      if (currentFilter !== 'all' && t.status !== currentFilter) return false;
+      if (currentSearch) {
+        const hay = (t.id + ' ' + t.email + ' ' + t.name + ' ' + t.method).toLowerCase();
+        if (!hay.includes(currentSearch)) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      const dir = currentSort.dir === 'asc' ? 1 : -1;
+      if (currentSort.field === 'amount') return (a.amount - b.amount) * dir;
+      if (currentSort.field === 'time') return (a.timestamp - b.timestamp) * dir;
+      if (currentSort.field === 'name') return a.name.localeCompare(b.name) * dir;
+      if (currentSort.field === 'status') return a.status.localeCompare(b.status) * dir;
+      return 0;
+    });
+  }
+
+  function renderRow(t) {
+    const sign = t.amount >= 0 ? '+' : '-';
+    const abs = Math.abs(t.amount).toFixed(2);
+    const statusLabel = t.status === 'ok' ? 'Complete' : t.status === 'err' ? 'Failed' : 'Pending';
+    return `<tr onclick="openDrawer('${t.id}')">
+      <td>
+        <div class="payment-cell">
+          <div class="payment-icon ${t.icon}">${t.iconLetter}</div>
+          <div class="payment-name">${t.name}</div>
+        </div>
+      </td>
+      <td>${t.dateTime}</td>
+      <td>${t.method}</td>
+      <td><span class="type-chip">${t.type}</span></td>
+      <td><span class="status-pill ${t.status}">${statusLabel}</span></td>
+      <td class="num"><span class="amount-cell ${t.amount >= 0 ? 'pos' : 'neg'}">${sign}${abs}</span></td>
+    </tr>`;
+  }
+
+  function renderTable() {
+    const filtered = getFilteredTxns();
+    const tbody = document.getElementById('txTbody');
+    if (!tbody) return;
+    document.getElementById('txCount').textContent = filtered.length;
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">No transactions match your filters</div></td></tr>';
+      return;
+    }
+    // Dashboard shows first 7 only
+    tbody.innerHTML = filtered.slice(0, 7).map(renderRow).join('');
+  }
+
+  function sortBy(field) {
+    if (currentSort.field === field) {
+      currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      currentSort.field = field;
+      currentSort.dir = 'desc';
+    }
+    document.querySelectorAll('[data-sort]').forEach(th => {
+      if (th.dataset.sort.endsWith('-full')) return;
+      th.classList.toggle('sorted', th.dataset.sort === field);
+      const arrow = th.querySelector('.arrow');
+      if (th.dataset.sort === field) {
+        arrow.textContent = currentSort.dir === 'asc' ? '↑' : '↓';
+      } else {
+        arrow.textContent = '↕';
+      }
+    });
+    renderTable();
+  }
+
+  function filterTxns() {
+    currentSearch = document.getElementById('txSearch').value.toLowerCase();
+    renderTable();
+  }
+
+  function cycleFilter() {
+    const order = ['all', 'ok', 'err', 'warn'];
+    const idx = order.indexOf(currentFilter);
+    const next = order[(idx + 1) % order.length];
+    currentFilter = next;
+    const labels = { all: 'Filter', ok: 'Succeeded', err: 'Failed', warn: 'Pending' };
+    document.getElementById('filterLabel').textContent = labels[next];
+    renderTable();
+  }
+
+  function setPage(p) {
+    if (p < 1 || p > 18) return;
+    currentPage = p;
+    document.querySelectorAll('#page-dashboard .pager button').forEach(b => {
+      const n = parseInt(b.textContent);
+      if (!isNaN(n)) b.classList.toggle('active', n === p);
+    });
+    const from = (p - 1) * 14 + 1;
+    const to = Math.min(p * 14, 247);
+    document.getElementById('pageFrom').textContent = from;
+    document.getElementById('pageTo').textContent = to;
+    showToast('Page ' + p, 'ok');
+  }
+
+  // ============ TABLE (full transactions page) ============
+  function getFilteredTxnsFull() {
+    return TXNS.filter(t => {
+      if (currentFilterFull !== 'all' && t.status !== currentFilterFull) return false;
+      if (currentSearchFull) {
+        const hay = (t.id + ' ' + t.email + ' ' + t.name + ' ' + t.method).toLowerCase();
+        if (!hay.includes(currentSearchFull)) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      const dir = currentSortFull.dir === 'asc' ? 1 : -1;
+      if (currentSortFull.field === 'amount') return (a.amount - b.amount) * dir;
+      if (currentSortFull.field === 'time') return (a.timestamp - b.timestamp) * dir;
+      if (currentSortFull.field === 'name') return a.name.localeCompare(b.name) * dir;
+      if (currentSortFull.field === 'status') return a.status.localeCompare(b.status) * dir;
+      return 0;
+    });
+  }
+
+  function renderTableFull() {
+    const filtered = getFilteredTxnsFull();
+    const tbody = document.getElementById('txTbodyFull');
+    if (!tbody) return;
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">No transactions match your filters</div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(renderRow).join('');
+  }
+
+  function setFilter(filter) {
+    currentFilterFull = filter;
+    currentPageFull = 1;
+    document.querySelectorAll('[data-filter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === filter);
+    });
+    renderTableFull();
+  }
+
+  function sortByFull(field) {
+    if (currentSortFull.field === field) {
+      currentSortFull.dir = currentSortFull.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      currentSortFull.field = field;
+      currentSortFull.dir = 'desc';
+    }
+    document.querySelectorAll('[data-sort]').forEach(th => {
+      if (!th.dataset.sort.endsWith('-full')) return;
+      const fieldName = th.dataset.sort.replace('-full', '');
+      th.classList.toggle('sorted', fieldName === field);
+      const arrow = th.querySelector('.arrow');
+      if (fieldName === field) {
+        arrow.textContent = currentSortFull.dir === 'asc' ? '↑' : '↓';
+      } else {
+        arrow.textContent = '↕';
+      }
+    });
+    renderTableFull();
+  }
+
+  function filterTxnsFull() {
+    currentSearchFull = document.getElementById('txSearchFull').value.toLowerCase();
+    currentPageFull = 1;
+    renderTableFull();
+  }
+
+  function setPageFull(p) {
+    if (p < 1 || p > 18) return;
+    currentPageFull = p;
+    document.querySelectorAll('#page-transactions .pager button').forEach(b => {
+      const n = parseInt(b.textContent);
+      if (!isNaN(n)) b.classList.toggle('active', n === p);
+    });
+    const from = (p - 1) * 14 + 1;
+    const to = Math.min(p * 14, 247);
+    document.getElementById('pageFromFull').textContent = from;
+    document.getElementById('pageToFull').textContent = to;
+    showToast('Page ' + p, 'ok');
+  }
+
+  // ============ DRAWER ============
+  function openDrawer(txId) {
+    const t = TXNS.find(x => x.id === txId);
+    if (!t) return;
+    currentTxn = t;
+    document.getElementById('drawerTxId').textContent = t.id;
+
+    const fmtTime = d => d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const statusLabel = t.status === 'ok' ? 'Complete' : t.status === 'err' ? 'Failed' : 'Pending';
+    const isRefunded = t.refunded;
+    const sign = t.amount >= 0 ? '+' : '-';
+    const abs = Math.abs(t.amount).toFixed(2).split('.');
+
+    document.getElementById('drawerBody').innerHTML = `
+      <div class="detail-hero">
+        <div class="amt">${sign}${t.currency}${abs[0]}<span class="decimals">.${abs[1]}</span></div>
+        <div class="meta">
+          <span class="status-pill ${t.status}">${statusLabel}</span>
+          <span class="desc">${t.desc}</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Payment</div>
+        <div class="detail-row"><span class="k">Amount</span><span class="v">${sign}${t.currency}${Math.abs(t.amount).toFixed(2)}</span></div>
+        <div class="detail-row"><span class="k">Type</span><span class="v">${t.type}</span></div>
+        <div class="detail-row"><span class="k">Method</span><span class="v">${t.method}</span></div>
+        <div class="detail-row"><span class="k">3-D Secure</span><span class="v" style="color: var(--ok-fg);">Authenticated · frictionless</span></div>
+        <div class="detail-row"><span class="k">Refunded</span><span class="v">${isRefunded ? (t.currency + Math.abs(t.amount).toFixed(2)) : (t.currency + '0.00')}</span></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Customer</div>
+        <div class="detail-row"><span class="k">Email</span><span class="v"><a href="#">${t.email}</a></span></div>
+        <div class="detail-row"><span class="k">IP</span><span class="v">88.214.107.42</span></div>
+        <div class="detail-row"><span class="k">Description</span><span class="v">${t.desc}</span></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">Timeline</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-body">
+              <div class="label">Payment created</div>
+              <div class="time">${fmtTime(new Date(t.timestamp))}</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-body">
+              <div class="label">3-D Secure authenticated</div>
+              <div class="time">${fmtTime(new Date(t.timestamp + 34000))}</div>
+            </div>
+          </div>
+          <div class="tl-item ${t.status !== 'ok' ? 'pending' : ''}">
+            <div class="tl-dot"></div>
+            <div class="tl-body">
+              <div class="label">${statusLabel}</div>
+              <div class="time">${fmtTime(new Date(t.timestamp + 56000))}</div>
+            </div>
+          </div>
+          <div class="tl-item ${!isRefunded ? 'pending' : ''}">
+            <div class="tl-dot"></div>
+            <div class="tl-body">
+              <div class="label">Refunded</div>
+              <div class="time">${isRefunded ? fmtTime(new Date()) : 'Pending…'}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const refundBtn = document.getElementById('refundBtn');
+    if (t.status !== 'ok' || t.amount < 0 === false) {
+      // allow refund only when status=ok and amount is negative (outgoing payment we sent)
+      // but in this demo we'll keep it simple: only status=ok
+    }
+    if (t.status !== 'ok') {
+      refundBtn.disabled = true;
+      refundBtn.textContent = 'Cannot refund';
+    } else if (isRefunded) {
+      refundBtn.disabled = true;
+      refundBtn.textContent = 'Already refunded';
+    } else {
+      refundBtn.disabled = false;
+      refundBtn.textContent = 'Refund ' + t.currency + Math.abs(t.amount).toFixed(2);
+    }
+
+    document.getElementById('drawer').classList.add('open');
+    document.getElementById('drawerOverlay').classList.add('open');
+  }
+
+  function closeDrawer() {
+    document.getElementById('drawer').classList.remove('open');
+    document.getElementById('drawerOverlay').classList.remove('open');
+  }
+
+  function issueRefund() {
+    if (!currentTxn || currentTxn.status !== 'ok' || currentTxn.refunded) return;
+    currentTxn.refunded = true;
+    showToast('Refund of ' + currentTxn.currency + Math.abs(currentTxn.amount).toFixed(2) + ' issued', 'ok');
+    closeDrawer();
+    renderTable();
+    renderTableFull();
+  }
+
+  // ============ SETTINGS ============
+  function setSettingsTab(tab) {
+    document.querySelectorAll('[data-tab]').forEach(t => {
+      t.classList.toggle('active', t.dataset.tab === tab);
+    });
+    document.querySelectorAll('.settings-tab-content').forEach(c => {
+      c.style.display = c.id === 'tab-' + tab ? 'block' : 'none';
+    });
+  }
+
+  // ============ COPY / TOAST ============
+  function copyText(text) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('Copied to clipboard', 'ok'),
+        () => fallbackCopy(text)
+      );
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Copied to clipboard', 'ok'); }
+    catch(e) { showToast('Could not copy', 'err'); }
+    document.body.removeChild(ta);
+  }
+
+  let toastTimer;
+  function showToast(msg, type) {
+    type = type || 'ok';
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    toast.className = 'toast show' + (type !== 'ok' ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  // ============ KEYBOARD ============
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      focusSearch();
+    }
+    if (e.key === 'Escape') closeDrawer();
+  });
+
+  // ============ GREETING ============
+  (function setGreeting() {
+    const h = new Date().getHours();
+    const word = h < 5 ? 'Late night' : h < 12 ? 'Morning' : h < 18 ? 'Afternoon' : 'Evening';
+    document.getElementById('greetingText').innerHTML = word + ', <em>Sergei!</em>';
+    document.getElementById('greetingDate').textContent = new Date().toLocaleDateString('en-GB', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+    });
+  })();
+
+  // ============ INIT ============
+  drawChart();
+  setupChartHover();
+  renderTable();
+</script>
+</body>
+</html>
